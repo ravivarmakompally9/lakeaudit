@@ -1,0 +1,8 @@
+lake_id,hmda_id,register_status,match,sheet_ac_printed,ours_ac,ours_as_pct_of_sheet,shore_measured_m,gap_median_m,gap_p95_m,gap_max_m,shore_within_9m_pct,shore_within_30m_pct,shore_outside_our_water_pct,sheet_self_consistent,correction,run_id,code_commit,params_hash,counts_toward_published_error_rate
+pedda_cheruvu_ramanthapur,3811,preliminary,name+village,30.572,11.37,37.2,1430,119.0,194.0,223.7,10.1,17.5,96.2,True,,run_20260918T171450Z_932545,8f5bf811a4,d364e37f32ed72b6,False
+mir_alam_tank,4400,preliminary,name+village,405.138,278.47,68.7,8157,56.4,623.0,761.7,0.9,20.9,99.8,False,,run_20260918T171013Z_12819f,8f5bf811a4,d364e37f32ed72b6,False
+gurram_cheruvu,4000,final,name+village,90.69,29.02,32.0,2795,145.1,491.5,541.4,0.0,0.0,100.0,False,longitude 72° read as 78° on all 53 points,run_20260918T171233Z_1ebd4a,8f5bf811a4,d364e37f32ed72b6,False
+nalla_cheruvu_kukatpally,4809,preliminary,name+village,27.04,13.27,49.1,884,64.9,114.8,124.3,0.0,0.0,100.0,False,,run_20260918T170803Z_24bdb3,8f5bf811a4,d364e37f32ed72b6,False
+durgam_cheruvu,3706,preliminary,name+village,160.7,81.07,50.4,4789,40.0,294.4,305.4,3.9,39.9,99.7,True,,run_20260918T170900Z_301e32,8f5bf811a4,d364e37f32ed72b6,False
+uppal_nalla_cheruvu,3804,preliminary,name+village,65.96,38.49,58.3,1791,57.6,128.4,157.2,0.0,17.3,100.0,False,,run_20260918T171341Z_a796c4,8f5bf811a4,d364e37f32ed72b6,False
+ameenpur_cheruvu,1200/34,preliminary,assumed,453.459,287.66,63.4,7002,82.0,458.7,603.6,0.0,5.8,100.0,True,,run_20260918T171116Z_41ba5e,8f5bf811a4,d364e37f32ed72b6,False

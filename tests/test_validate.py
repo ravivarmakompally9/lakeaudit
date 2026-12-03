@@ -81,6 +81,19 @@ def test_gate_failure_is_refused_never_compared():
     assert ok.gates["passed"] and ok.polygon_wgs.is_valid
 
 
+def test_notified_ftl_with_nothing_to_check_against_is_refused(tmp_path):
+    """The shifted-point table fails gate 3 on its side lengths. Strip them and gate 3 has nothing to test:
+    that used to pass and count toward the published error rate."""
+    rows = list(csv.DictReader((ROOT / "sample_data" / "ftl_vertices_ocr_shifted_point.csv").open()))
+    p = tmp_path / "no_sides.csv"
+    with p.open("w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=["n", "lat", "lon"], extrasaction="ignore")
+        w.writeheader()
+        w.writerows(rows)
+    with pytest.raises(RefusedReference, match="nothing printed"):
+        load_reference(p, "notified_ftl")
+
+
 def test_synthetic_run_never_counts_and_stale_runs_drop_out(tmp_path):
     root = tmp_path / "repo"
     shutil.copytree(ROOT / "configs", root / "configs")
@@ -97,7 +110,7 @@ def test_synthetic_run_never_counts_and_stale_runs_drop_out(tmp_path):
         for i, (x, y) in enumerate(list(ref.exterior.coords)[:-1], 1):
             w.writerow([i, round(y, 7), round(x, 7)])
 
-    rec = validate_lake(root, "alwal_cheruvu", load_reference(csv_p, "notified_ftl"))
+    rec = validate_lake(root, "alwal_cheruvu", load_reference(csv_p, "notified_ftl", perimeter_m=to_utm(ref, utm).length))
     assert rec["reference"]["gates"]["passed"]
     assert rec["metrics"]["gap_ref_to_ours_m"]["median"] == pytest.approx(15.0, abs=2.0)
     assert rec["synthetic"] and rec["counts_toward_published_error_rate"] is False

@@ -95,6 +95,9 @@ def load_reference(path: Path, kind: str, *, perimeter_m: float | None = None, d
     if path.suffix.lower() == ".csv":
         from .ftl_extract.gates import run_gates, vertices_from_rows
         verts = vertices_from_rows(list(csv.DictReader(path.open())))
+        if kind == "notified_ftl" and not perimeter_m and not any(v.declared_next_m is not None for v in verts):
+            raise RefusedReference(["nothing printed on the sheet to check the coordinates against: give the sheet's perimeter "
+                                    "(--perimeter) or its side lengths (dist_next_m). Gate 3 would pass without testing anything"])
         rep = run_gates(verts, perimeter_m)
         gates = rep.as_dict()
         if not rep.passed:
