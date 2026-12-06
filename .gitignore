@@ -8,3 +8,4 @@ outputs/*/
 
 # HMDA FTL sheets: refetch with scripts/fetch_hmda_sheets.py (manifest.csv is committed)
 reference/hmda_ftl/sheets/
+paper/frequency/cache/

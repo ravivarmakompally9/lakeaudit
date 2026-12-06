@@ -1,6 +1,6 @@
 # Paper draft (6 Dec 2026)
 
-**Main version: `HMDA_FTL_satellite_evaluation.pdf`**, IEEE conference template (LaTeX), 8 pages, built from `latex/main.tex`
+**Main version: `Design_and_Implementation_FTL_Reconstruction_System.pdf`**, IEEE conference template (LaTeX), 9 pages, titled and structured like the reference paper the team was given, built from `latex/main.tex`
 with `tectonic -X compile main.tex` (run inside `latex/`; figures are read from `figures/`). It can also be uploaded to Overleaf
 with the `figures/` folder. The Word file below is the earlier, superseded version.
 
@@ -13,3 +13,5 @@ with the `figures/` folder. The Word file below is the earlier, superseded versi
 
 Before submission: second reading of all 30 sheets by a co-author, guide review, confirm [14]-style author order in references.md notes.
 Nothing in the paper is a legal determination; HMDA's notified line is the reference throughout.
+
+`frequency/`: the base paper's water-frequency computation (scripts only). Its full run was stopped on 6 Dec 2026 because it is slow on a laptop; the paper says these results are pending.
