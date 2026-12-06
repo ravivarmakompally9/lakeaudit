@@ -1,0 +1,9 @@
+{
+ "fetched_utc": "2026-12-06T15:15Z",
+ "url": "https://lakes.hmda.gov.in/",
+ "rows": 2980,
+ "final": 1352,
+ "preliminary_only": 1628,
+ "hmda_ids_appearing_more_than_once": 27,
+ "rule": "column 8 'Date of Final Notification' non-empty = final (parse_register in scripts/fetch_hmda_sheets.py)"
+}

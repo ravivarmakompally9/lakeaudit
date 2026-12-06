@@ -1,0 +1,654 @@
+{
+ "generated_by": "paper/make_numbers.py",
+ "register": {
+  "_source": "https://lakes.hmda.gov.in/ re-fetched 2026-12-06T15:15Z, parsed with scripts/fetch_hmda_sheets.parse_register -> paper/register_counts.json",
+  "register_rows": 2980,
+  "rows_note": "2,980 is a count of register rows; 27 HMDA ids appear on more than one row (not resolved: the portal was fetched once, and a repeated id may be a different lake in another village)",
+  "final": 1352,
+  "preliminary_only": 1628,
+  "hmda_ids_listed_more_than_once": 27,
+  "rule": "column 8 'Date of Final Notification' non-empty = final (parse_register in scripts/fetch_hmda_sheets.py)",
+  "sample": {
+   "sheets": 30,
+   "named": 9,
+   "random": 21,
+   "random_final": 14,
+   "random_preliminary": 7,
+   "_source": "reference/hmda_ftl/manifest.csv"
+  }
+ },
+ "transcription": {
+  "_source": "reference/hmda_ftl/vertices/*.csv (30 files), reference/hmda_ftl/manifest.csv; geodesic = pyproj Geod(ellps='WGS84').inv between consecutive points vs dist_from_previous_printed_m",
+  "sheets": 30,
+  "total_points": 1153,
+  "points_by_read_by": {
+   "ocr": 796,
+   "eye": 332,
+   "look-alike digit settled by side length": 22,
+   "eye+distance": 3
+  },
+  "look_alike_digit_changes_written_out": 25,
+  "note_read_by": "README says 25 look-alike settlements: the files hold 22 look-alike points carrying 25 written-out digit changes (3 points have 2), plus 3 points marked 'eye+distance' (sheets 3804, 700/EN/30). 796 + 332 + 22 + 3 = 1153.",
+  "independent_check_note": "sides touching a look-alike or eye+distance point were partly settled by the printed side, so they agree by construction; the *_independent counts exclude them",
+  "printed_sides_independent": 1039,
+  "sides_within_0_35m_independent": 1015,
+  "sides_within_5m_independent": 1027,
+  "sheets_with_printed_sides": 28,
+  "sheets_without_sides": [
+   "4809",
+   "2749"
+  ],
+  "printed_sides_checked": 1082,
+  "sides_within_0_35m": 1058,
+  "sides_within_0_35m_pct": 97.8,
+  "sides_within_5m": 1070,
+  "sides_within_5m_pct": 98.9,
+  "sides_over_5m": 12,
+  "sheets_with_any_side_over_5m": [
+   "1300/N/0051"
+  ],
+  "abs_diff_m_median": 0.032,
+  "abs_diff_m_p95": 0.123,
+  "per_sheet": [
+   {
+    "hmda_id": "3811",
+    "group": "named",
+    "points": 43,
+    "printed_sides": 42,
+    "within_0_35m": 42,
+    "within_5m": 42,
+    "max_abs_diff_m": 0.12
+   },
+   {
+    "hmda_id": "4400",
+    "group": "named",
+    "points": 91,
+    "printed_sides": 90,
+    "within_0_35m": 90,
+    "within_5m": 90,
+    "max_abs_diff_m": 0.19
+   },
+   {
+    "hmda_id": "4000",
+    "group": "named",
+    "points": 53,
+    "printed_sides": 52,
+    "within_0_35m": 52,
+    "within_5m": 52,
+    "max_abs_diff_m": 0.15
+   },
+   {
+    "hmda_id": "4809",
+    "group": "named",
+    "points": 26,
+    "printed_sides": 0,
+    "within_0_35m": 0,
+    "within_5m": 0,
+    "max_abs_diff_m": null
+   },
+   {
+    "hmda_id": "2735",
+    "group": "named",
+    "points": 37,
+    "printed_sides": 36,
+    "within_0_35m": 36,
+    "within_5m": 36,
+    "max_abs_diff_m": 0.13
+   },
+   {
+    "hmda_id": "2839",
+    "group": "named",
+    "points": 88,
+    "printed_sides": 87,
+    "within_0_35m": 87,
+    "within_5m": 87,
+    "max_abs_diff_m": 0.12
+   },
+   {
+    "hmda_id": "3706",
+    "group": "named",
+    "points": 105,
+    "printed_sides": 104,
+    "within_0_35m": 104,
+    "within_5m": 104,
+    "max_abs_diff_m": 0.12
+   },
+   {
+    "hmda_id": "3804",
+    "group": "named",
+    "points": 40,
+    "printed_sides": 39,
+    "within_0_35m": 39,
+    "within_5m": 39,
+    "max_abs_diff_m": 0.2
+   },
+   {
+    "hmda_id": "1200/34",
+    "group": "named",
+    "points": 167,
+    "printed_sides": 166,
+    "within_0_35m": 166,
+    "within_5m": 166,
+    "max_abs_diff_m": 0.14
+   },
+   {
+    "hmda_id": "1306",
+    "group": "random",
+    "points": 14,
+    "printed_sides": 13,
+    "within_0_35m": 13,
+    "within_5m": 13,
+    "max_abs_diff_m": 0.1
+   },
+   {
+    "hmda_id": "1100-N-0036",
+    "group": "random",
+    "points": 9,
+    "printed_sides": 8,
+    "within_0_35m": 8,
+    "within_5m": 8,
+    "max_abs_diff_m": 0.14
+   },
+   {
+    "hmda_id": "1476",
+    "group": "random",
+    "points": 13,
+    "printed_sides": 12,
+    "within_0_35m": 12,
+    "within_5m": 12,
+    "max_abs_diff_m": 0.09
+   },
+   {
+    "hmda_id": "1928",
+    "group": "random",
+    "points": 17,
+    "printed_sides": 16,
+    "within_0_35m": 16,
+    "within_5m": 16,
+    "max_abs_diff_m": 0.06
+   },
+   {
+    "hmda_id": "1800/EN/15",
+    "group": "random",
+    "points": 11,
+    "printed_sides": 10,
+    "within_0_35m": 10,
+    "within_5m": 10,
+    "max_abs_diff_m": 0.05
+   },
+   {
+    "hmda_id": "1905",
+    "group": "random",
+    "points": 54,
+    "printed_sides": 53,
+    "within_0_35m": 53,
+    "within_5m": 53,
+    "max_abs_diff_m": 0.11
+   },
+   {
+    "hmda_id": "1254",
+    "group": "random",
+    "points": 4,
+    "printed_sides": 3,
+    "within_0_35m": 2,
+    "within_5m": 3,
+    "max_abs_diff_m": 0.49
+   },
+   {
+    "hmda_id": "700/N/0020",
+    "group": "random",
+    "points": 12,
+    "printed_sides": 11,
+    "within_0_35m": 10,
+    "within_5m": 11,
+    "max_abs_diff_m": 0.5
+   },
+   {
+    "hmda_id": "2500/10",
+    "group": "random",
+    "points": 13,
+    "printed_sides": 12,
+    "within_0_35m": 12,
+    "within_5m": 12,
+    "max_abs_diff_m": 0.04
+   },
+   {
+    "hmda_id": "1336",
+    "group": "random",
+    "points": 13,
+    "printed_sides": 12,
+    "within_0_35m": 12,
+    "within_5m": 12,
+    "max_abs_diff_m": 0.08
+   },
+   {
+    "hmda_id": "1300-73",
+    "group": "random",
+    "points": 20,
+    "printed_sides": 19,
+    "within_0_35m": 19,
+    "within_5m": 19,
+    "max_abs_diff_m": 0.1
+   },
+   {
+    "hmda_id": "900/N/001",
+    "group": "random",
+    "points": 27,
+    "printed_sides": 26,
+    "within_0_35m": 26,
+    "within_5m": 26,
+    "max_abs_diff_m": 0.07
+   },
+   {
+    "hmda_id": "700/EN/30",
+    "group": "random",
+    "points": 11,
+    "printed_sides": 10,
+    "within_0_35m": 10,
+    "within_5m": 10,
+    "max_abs_diff_m": 0.09
+   },
+   {
+    "hmda_id": "283",
+    "group": "random",
+    "points": 30,
+    "printed_sides": 29,
+    "within_0_35m": 29,
+    "within_5m": 29,
+    "max_abs_diff_m": 0.04
+   },
+   {
+    "hmda_id": "2749",
+    "group": "random",
+    "points": 17,
+    "printed_sides": 0,
+    "within_0_35m": 0,
+    "within_5m": 0,
+    "max_abs_diff_m": null
+   },
+   {
+    "hmda_id": "700/120",
+    "group": "random",
+    "points": 24,
+    "printed_sides": 23,
+    "within_0_35m": 23,
+    "within_5m": 23,
+    "max_abs_diff_m": 0.07
+   },
+   {
+    "hmda_id": "900-N-00110",
+    "group": "random",
+    "points": 33,
+    "printed_sides": 32,
+    "within_0_35m": 32,
+    "within_5m": 32,
+    "max_abs_diff_m": 0.11
+   },
+   {
+    "hmda_id": "610",
+    "group": "random",
+    "points": 46,
+    "printed_sides": 45,
+    "within_0_35m": 45,
+    "within_5m": 45,
+    "max_abs_diff_m": 0.1
+   },
+   {
+    "hmda_id": "1300/N/0051",
+    "group": "random",
+    "points": 25,
+    "printed_sides": 24,
+    "within_0_35m": 2,
+    "within_5m": 12,
+    "max_abs_diff_m": 11.26
+   },
+   {
+    "hmda_id": "900/19",
+    "group": "random",
+    "points": 9,
+    "printed_sides": 8,
+    "within_0_35m": 8,
+    "within_5m": 8,
+    "max_abs_diff_m": 0.11
+   },
+   {
+    "hmda_id": "270",
+    "group": "random",
+    "points": 101,
+    "printed_sides": 100,
+    "within_0_35m": 100,
+    "within_5m": 100,
+    "max_abs_diff_m": 0.06
+   }
+  ]
+ },
+ "sheet_self_consistency": {
+  "_source": "reference/hmda_ftl/audit.csv (written by scripts/audit_hmda_sheets.py)",
+  "rule": "flagged only if it fails with BOTH ways of closing the dam side (straight chord, printed bund length); perimeter tolerance 2 %; sides 5 m; rule written after seeing this pilot",
+  "sheets": 30,
+  "flagged": 7,
+  "by_group": {
+   "named": {
+    "sheets": 9,
+    "flagged": 4
+   },
+   "random": {
+    "sheets": 21,
+    "flagged": 3
+   }
+  },
+  "by_register_status": {
+   "final": {
+    "sheets": 15,
+    "flagged": 1
+   },
+   "preliminary": {
+    "sheets": 15,
+    "flagged": 6
+   }
+  },
+  "random_group_fail_gates_as_coded_straight_dam": 8,
+  "named_group_fail_gates_as_coded_straight_dam": 4,
+  "flagged_sheets": [
+   {
+    "hmda_id": "4400",
+    "name": "Mir Alam Tank",
+    "group": "named",
+    "register_status": "preliminary",
+    "reason": "printed perimeter 9809 m vs 9164 m (straight across the dam) or 14084 m (sides + printed dam length)"
+   },
+   {
+    "hmda_id": "4000",
+    "name": "Gurram Cheruvu",
+    "group": "named",
+    "register_status": "final",
+    "reason": "53 points outside Telangana"
+   },
+   {
+    "hmda_id": "4809",
+    "name": "Nalla Cheruvu",
+    "group": "named",
+    "register_status": "preliminary",
+    "reason": "printed perimeter 1423 m vs 1363 m (straight across the dam) or 1330 m (sides + printed dam length)"
+   },
+   {
+    "hmda_id": "3804",
+    "name": "Nalla Cheruvu",
+    "group": "named",
+    "register_status": "preliminary",
+    "reason": "printed perimeter 2334 m vs 2505 m (straight across the dam) or 2533 m (sides + printed dam length)"
+   },
+   {
+    "hmda_id": "2749",
+    "name": "Komativani Kunta",
+    "group": "random",
+    "register_status": "preliminary",
+    "reason": "printed perimeter 697 m vs 663 m (straight across the dam) or 680 m (sides + printed dam length)"
+   },
+   {
+    "hmda_id": "900-N-00110",
+    "name": "Somaraj Kunta",
+    "group": "random",
+    "register_status": "preliminary",
+    "reason": "printed perimeter 1689 m vs 1649 m (straight across the dam) or 1758 m (sides + printed dam length)"
+   },
+   {
+    "hmda_id": "1300/N/0051",
+    "name": "Kammarivani kunta shikam",
+    "group": "random",
+    "register_status": "preliminary",
+    "reason": "12 of 24 printed sides disagree with the coordinates by more than 5 m"
+   }
+  ],
+  "reasons_count": {
+   "printed perimeter disagrees under both dam closures": 5,
+   "points outside Telangana": 1,
+   "printed sides disagree with coordinates": 1
+  },
+  "reading": "first reading, not yet checked by a second person"
+ },
+ "method_a_water_witness": {
+  "_source": "reference/hmda_ftl/gaps.csv (written by scripts/audit_hmda_sheets.py); 'ours' = maximum post-monsoon water extent observed by Sentinel-2 since 2019, outputs/<lake>/boundary.geojson",
+  "lakes": 7,
+  "per_lake": [
+   {
+    "lake_id": "pedda_cheruvu_ramanthapur",
+    "hmda_id": "3811",
+    "name": "Ramanthapur Pedda Cheruvu",
+    "village": "Ramanthapur",
+    "register_status": "preliminary",
+    "match": "name+village",
+    "sheet_ac_printed": 30.572,
+    "ours_ac": 11.37,
+    "ours_as_pct_of_sheet": 37.2,
+    "gap_median_m": 119.0,
+    "gap_p95_m": 194.0,
+    "shore_within_30m_pct": 17.5,
+    "shore_outside_our_water_pct": 96.2,
+    "correction": "",
+    "sheet_self_consistent": true,
+    "group": "named"
+   },
+   {
+    "lake_id": "mir_alam_tank",
+    "hmda_id": "4400",
+    "name": "Mir Alam Tank",
+    "village": "Bahadurpura",
+    "register_status": "preliminary",
+    "match": "name+village",
+    "sheet_ac_printed": 405.138,
+    "ours_ac": 278.47,
+    "ours_as_pct_of_sheet": 68.7,
+    "gap_median_m": 56.4,
+    "gap_p95_m": 623.0,
+    "shore_within_30m_pct": 20.9,
+    "shore_outside_our_water_pct": 99.8,
+    "correction": "",
+    "sheet_self_consistent": false,
+    "group": "named"
+   },
+   {
+    "lake_id": "gurram_cheruvu",
+    "hmda_id": "4000",
+    "name": "Gurram Cheruvu",
+    "village": "kandikal(Barkas)",
+    "register_status": "final",
+    "match": "name+village",
+    "sheet_ac_printed": 90.69,
+    "ours_ac": 29.02,
+    "ours_as_pct_of_sheet": 32.0,
+    "gap_median_m": 145.1,
+    "gap_p95_m": 491.5,
+    "shore_within_30m_pct": 0.0,
+    "shore_outside_our_water_pct": 100.0,
+    "correction": "longitude 72° read as 78° on all 53 points",
+    "sheet_self_consistent": false,
+    "group": "named"
+   },
+   {
+    "lake_id": "nalla_cheruvu_kukatpally",
+    "hmda_id": "4809",
+    "name": "Nalla Cheruvu",
+    "village": "Kukatpally",
+    "register_status": "preliminary",
+    "match": "name+village",
+    "sheet_ac_printed": 27.04,
+    "ours_ac": 13.27,
+    "ours_as_pct_of_sheet": 49.1,
+    "gap_median_m": 64.9,
+    "gap_p95_m": 114.8,
+    "shore_within_30m_pct": 0.0,
+    "shore_outside_our_water_pct": 100.0,
+    "correction": "",
+    "sheet_self_consistent": false,
+    "group": "named"
+   },
+   {
+    "lake_id": "durgam_cheruvu",
+    "hmda_id": "3706",
+    "name": "Durgam Cheruvu",
+    "village": "Raidurg",
+    "register_status": "preliminary",
+    "match": "name+village",
+    "sheet_ac_printed": 160.7,
+    "ours_ac": 81.07,
+    "ours_as_pct_of_sheet": 50.4,
+    "gap_median_m": 40.0,
+    "gap_p95_m": 294.4,
+    "shore_within_30m_pct": 39.9,
+    "shore_outside_our_water_pct": 99.7,
+    "correction": "",
+    "sheet_self_consistent": true,
+    "group": "named"
+   },
+   {
+    "lake_id": "uppal_nalla_cheruvu",
+    "hmda_id": "3804",
+    "name": "Nalla Cheruvu",
+    "village": "Uppal",
+    "register_status": "preliminary",
+    "match": "name+village",
+    "sheet_ac_printed": 65.96,
+    "ours_ac": 38.49,
+    "ours_as_pct_of_sheet": 58.3,
+    "gap_median_m": 57.6,
+    "gap_p95_m": 128.4,
+    "shore_within_30m_pct": 17.3,
+    "shore_outside_our_water_pct": 100.0,
+    "correction": "",
+    "sheet_self_consistent": false,
+    "group": "named"
+   },
+   {
+    "lake_id": "ameenpur_cheruvu",
+    "hmda_id": "1200/34",
+    "name": "Pedda cheruvu",
+    "village": "Ameenpur",
+    "register_status": "preliminary",
+    "match": "assumed",
+    "sheet_ac_printed": 453.459,
+    "ours_ac": 287.66,
+    "ours_as_pct_of_sheet": 63.4,
+    "gap_median_m": 82.0,
+    "gap_p95_m": 458.7,
+    "shore_within_30m_pct": 5.8,
+    "shore_outside_our_water_pct": 100.0,
+    "correction": "",
+    "sheet_self_consistent": true,
+    "group": "named"
+   }
+  ],
+  "ours_as_pct_of_sheet": {
+   "median": 50.4,
+   "min": 32.0,
+   "max": 68.7
+  },
+  "gap_median_m": {
+   "median": 64.9,
+   "min": 40.0,
+   "max": 145.1
+  },
+  "gap_p95_m": {
+   "median": 294.4,
+   "min": 114.8,
+   "max": 623.0
+  },
+  "shore_within_30m_pct": {
+   "median": 17.3,
+   "min": 0.0,
+   "max": 39.9
+  },
+  "caveats": "all 7 lakes are from the NAMED group (chosen by us), so they say nothing about rates; 4 of the 7 sheets are flagged in the self-consistency audit (4400, 4000, 4809, 3804); Ameenpur (1200/34) match to our lake is 'assumed'; Gurram (4000) longitude corrected 72->78 deg",
+  "note": "gaps measured along HMDA's tabulated shore only (dam side has no coordinates); never counts toward a published error rate"
+ },
+ "method_b_level_on_height_map": {
+  "_source": "research/level_contour/results_raw.csv, research/level_contour/results_leave_one_out_shift.csv (written by research/level_contour/level_contour.py, Copernicus GLO-30)",
+  "lakes_tested": 26,
+  "skipped_local_datum": 4,
+  "raw": {
+   "spilled": 20,
+   "empty": 1,
+   "not_spilled_with_region": 5,
+   "empty_lakes": [
+    "1476"
+   ],
+   "iou_not_spilled": {
+    "3811": 0.33,
+    "3706": 0.0,
+    "1800/EN/15": 0.18,
+    "700/N/0020": 0.12,
+    "283": 0.06
+   },
+   "iou_not_spilled_median": 0.12,
+   "area_ratio_not_spilled": {
+    "3811": 0.35,
+    "3706": 0.01,
+    "1800/EN/15": 0.18,
+    "700/N/0020": 0.19,
+    "283": 0.06
+   }
+  },
+  "leave_one_out_shift": {
+   "spilled": 24,
+   "empty": 0,
+   "iou_not_spilled": {
+    "3811": 0.4,
+    "3706": 0.0
+   }
+  },
+  "height_on_hmda_line_minus_level_m": {
+   "median": 0.95,
+   "q25": 0.35,
+   "q75": 1.38,
+   "median_without_2500_10": 1.0,
+   "q25_without_2500_10": 0.5,
+   "q75_without_2500_10": 1.4,
+   "min": -19.9,
+   "max": 6.2,
+   "outlier": {
+    "hmda_id": "2500/10",
+    "value_m": -19.9
+   },
+   "within_plus_minus_3m": 23,
+   "rounding_note": "per-lake values are rounded to 0.1 m; median of 26 = mean of two middle values (0.9, 1.0) = 0.95; quote as +0.9 m (README) or +1.0 m, IQR +0.3 to +1.4 m"
+  },
+  "printed_level_minus_lake_bed_m": {
+   "min": -0.2,
+   "max": 20.8,
+   "median": 2.1
+  }
+ },
+ "cadastral_placement": {
+  "_source": "research/cadastral_gudem/README.md (single lake: Gudem Cheruvu, HMDA 1928); fit re-run by paper/fig6_cadastral.py",
+  "scope": "single lake",
+  "scale_m_per_px": 0.343,
+  "rotation_deg": 4.8,
+  "blue_line_to_hmda_points_median_m": 3.8,
+  "blue_line_to_hmda_points_p90_m": 14,
+  "parcel_area_ratio_survey_11": [
+   1.11,
+   1.13
+  ],
+  "parcel_area_ratio_survey_13": [
+   0.68,
+   0.71
+  ],
+  "parcels_that_leaked": [
+   "10",
+   "14",
+   "15"
+  ],
+  "rerun_6_dec_2026": {
+   "how": "page rendered 4000 px wide with pypdfium2, research/cadastral_gudem/geo.py run unchanged in a scratch folder",
+   "geo_py_printed": "scale m/px 0.343  rotation 4.77 deg  blue-line fit: median 3.8 m, 90% 14.0 m",
+   "fig6_recomputed": {
+    "scale_m_per_px": 0.3427,
+    "rotation_deg": 4.77,
+    "median_m": 3.79,
+    "p90_m": 14.05
+   },
+   "reproduced": true,
+   "parcel_ratios_rerun": false
+  }
+ }
+}
