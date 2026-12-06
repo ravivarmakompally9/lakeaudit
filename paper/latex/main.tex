@@ -1,0 +1,388 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xurl}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,fit,calc,backgrounds}
+\graphicspath{{../figures/}}
+\renewcommand{\arraystretch}{1.15}
+
+\tikzset{
+  box/.style={draw, rounded corners=2pt, align=left, font=\scriptsize, inner sep=3pt, fill=white},
+  hdr/.style={font=\scriptsize\bfseries},
+  arr/.style={-{Latex[length=1.6mm]}, thick},
+  dec/.style={draw, diamond, aspect=2.6, align=center, font=\scriptsize, inner sep=1pt, fill=white},
+  stp/.style={draw, rounded corners=2pt, align=center, font=\scriptsize, inner sep=3pt, text width=3.3cm, fill=white},
+}
+
+\begin{document}
+
+\title{Can Free Satellite Data Reconstruct Notified Lake Boundaries? An Evaluation against HMDA Full Tank Level Records in Hyderabad}
+
+\author{
+\IEEEauthorblockN{K. Ravi Varma, B. Navtej Reddy, G. Nandini}
+\IEEEauthorblockA{\textit{Dept. of Computer Science and Engineering}\\
+\textit{Vardhaman College of Engineering}\\
+Hyderabad, India}
+\and
+\IEEEauthorblockN{Dr. Ruqqaiya Begum}
+\IEEEauthorblockA{\textit{Project Guide, Dept. of CSE}\\
+\textit{Vardhaman College of Engineering}\\
+Hyderabad, India}
+}
+
+\maketitle
+
+\begin{abstract}
+Whether land near a lake in Hyderabad may be built on depends on the lake's Full Tank Level (FTL) line, notified by the Hyderabad Metropolitan Development Authority (HMDA), and on the statutory buffer around it. HMDA's register lists 2,980 lakes, of which 1,352 carry a final notification. Satellite records are often proposed as a way to draw this line where no notification exists yet. This paper tests that idea directly, treating HMDA's published line as the reference. We transcribed the coordinate tables of 30 HMDA FTL sheets (1,153 vertices) and checked every vertex against the side lengths and perimeter printed on the same sheet: 97.8\,\% of 1,082 printed sides agree within 0.35\,m. We then evaluated two reconstruction methods. Method A, the maximum post-monsoon water extent observed by Sentinel-2 in 2019--2025, covered only 32--69\,\% of the notified area on seven lakes, with median gaps of 40--145\,m between the two lines along the tabulated shore. Method B, tracing each sheet's printed FTL level on the 30\,m Copernicus height model, agreed with HMDA's line in height (median difference $+0.95$\,m) but did not reproduce it: in 20 of 26 lakes the traced water escaped the lake. Free satellite data therefore cannot stand in for the notified line; public tools should use HMDA's line where it exists and decline to answer where it does not. As a first step towards relating a GPS position to HMDA's survey-number records, a lake's cadastral map was placed on the ground to within a median of 3.8\,m.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Full tank level, urban lakes, Sentinel-2, MNDWI, digital elevation model, map digitisation, georeferencing, Hyderabad
+\end{IEEEkeywords}
+
+\section{Introduction}
+Hyderabad grew around a network of tanks that stored monsoon water and passed surplus from one tank to the next. News reports of a National Remote Sensing Centre presentation put the loss of the city's lake area at about 61\,\% between 1979 and 2024 \cite{newsmeter,deccan}. The legal protection of a lake rests on its \emph{Full Tank Level} (FTL): the line the water reaches when the lake is full. Under G.O.Ms.No.168, construction is restricted inside this line and within a buffer around it, 30\,m wide for lakes of 10\,ha or more and 9\,m otherwise \cite{go168,hmdanotif}. HMDA publishes the FTL of each lake as a scanned survey sheet on its lakes portal \cite{hmdaportal}. Of the 2,980 lakes listed there, 1,352 have a final notification and 1,628 a preliminary one only.
+
+Satellite imagery is an attractive way to extend this coverage. Our base paper, Shukla et al.~\cite{shukla}, mapped surface water in Bengaluru from 1992 to 2020 by computing how often each pixel was observed as water in a year, following Zou et al.~\cite{zou}, and classified maximum, year-long and seasonal water bodies. Methods of this kind describe where water \emph{is}. They do not say where the legal line \emph{lies}, and their agreement with a notified boundary has, to our knowledge, not been measured for Hyderabad.
+
+This paper asks one question: \emph{can free satellite data reproduce HMDA's notified FTL line?} HMDA's line is the reference throughout; the satellite methods are measured against it, never the other way round.
+
+\textbf{Contributions.}
+\begin{enumerate}
+\item A transcription of 30 HMDA FTL sheets into 1,153 coordinates, using each sheet's own printed side lengths as a checksum, with every vertex labelled by how it was read.
+\item An evaluation of reconstruction from \emph{observed water} (Method A) against HMDA's line on seven lakes, in metres along the tabulated shore.
+\item An evaluation of reconstruction from each sheet's \emph{printed FTL level} on a public height model (Method B) on 26 lakes, with the rules fixed before any result was seen.
+\item A first test of placing HMDA's cadastral map on the ground, so that a GPS position can be related to the survey numbers HMDA lists for each lake.
+\item An open, reproducible pipeline in which every output carries its run, code version and parameters.
+\end{enumerate}
+
+\section{Related Work}
+\textbf{Water indices and thresholds.} Satellite mapping of open water rests on simple spectral indices. NDWI \cite{mcfeeters} contrasts green and near-infrared reflectance; MNDWI \cite{xu} replaces near-infrared with shortwave infrared to suppress built-up noise; AWEI \cite{feyisa} was designed for scenes with shadow and dark urban surfaces. A water/non-water threshold is commonly set per scene by Otsu's method \cite{otsu}.
+
+\textbf{Water frequency.} At global scale, Pekel et al.~\cite{pekel} classified three decades of Landsat into permanent and seasonal water. Zou et al.~\cite{zou} defined annual water frequency, the share of clear observations in which a pixel is water, and derived maximum, year-long and seasonal extents from it. Our base paper \cite{shukla} applied this framework to Bengaluru for 1992--2020 and linked the decline of surface water to rainfall and urbanisation. Sentinel-2 \cite{drusch} provides free 10--20\,m imagery every few days, and Copernicus GLO-30 \cite{guth,cophandbook} is among the most accurate free height models.
+
+\textbf{Hyderabad's lakes.} Satellite and elevation data have been used to analyse the 2016 and 2020 urban floods \cite{bhatt,rangari}. Lake studies have focused on water quality \cite{yeshaswini,wagh} and on the governance of lake commons \cite{vidyapogu}. The closest prior work is a conference abstract \cite{singh} that took FTL boundaries as a fixed baseline to score the degradation of about 2,800 lakes with Sentinel-2; it did not test how well satellite water reproduces those boundaries. In Bengaluru, Kulranjan and Srinivasan \cite{kulranjan} modelled a 44-lake cascade from satellite-observed surface areas.
+
+\textbf{Satellite versus legal boundaries.} Kuikel et al.~\cite{kuikel} compared Sentinel-2 lake outlines with cadastral maps and ground surveys in Pokhara, Nepal, and found the satellite outlines smaller. A limited search (Crossref, OpenAlex and web search, December 2026) found no study that measures how closely satellite-observed water reproduces notified FTL lines in Hyderabad. Digitising such sheets draws on work on vectorising scanned cadastral maps \cite{petitpierre}. Table~\ref{tab:position} places this work among the closest studies.
+
+\begin{table*}[t]
+\caption{Positioning against the closest studies}
+\label{tab:position}
+\centering
+\footnotesize
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{2.8cm}}
+\toprule
+Axis & This work & Shukla et al.~\cite{shukla} & Singh \& Sinha~\cite{singh} & Kuikel et al.~\cite{kuikel}\\
+\midrule
+Region & Hyderabad (HMDA area) & Bengaluru & Hyderabad & Pokhara, Nepal\\
+Satellite data & Sentinel-2, Copernicus GLO-30 & Landsat 5/7/8 & Sentinel-2 & Sentinel-2\\
+Official boundary used & Notified FTL, as the reference & None & FTL, as a fixed baseline & Cadastral map, survey\\
+Agreement with official line measured & Yes, in metres and area & No & No & Area only\\
+Official sheets digitised and checked & Yes, 30 sheets, 1,153 vertices & No & Not stated & No\\
+Second method (height model) & Yes, 26 lakes & No & No & No\\
+Answer withheld where no official line & Yes & Not applicable & Not applicable & Not applicable\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Study Area and Data}
+\textbf{HMDA records.} For each lake the portal provides up to three scanned documents: (i) the FTL sheet, a drawing with a vertex table of latitude, longitude and distance from the previous vertex, and a \emph{Lake details} box giving the FTL level, FTL area, perimeter and dam (bund) length (Fig.~\ref{fig:sheet}); (ii) a cadastral map, the FTL line drawn over the village survey map; and (iii) for finally notified lakes, a statement of the survey numbers inside the FTL and buffer.
+
+\textbf{Sample.} We fetched 30 FTL sheets on 3 December 2026 (Fig.~\ref{fig:loc}): nine lakes from our project's lake list (the \emph{named} group) and 21 drawn at random with a fixed seed from the register, 14 with a final notification and 7 with a preliminary one only. Rates are reported for the random group only; the named lakes illustrate patterns.
+
+\textbf{Sentinel-2.} Level-2A surface reflectance \cite{drusch} from the public AWS archive, accessed through the earth-search STAC catalogue. For each year from 2019 to 2025 we used one post-monsoon scene (15 October to 31 December), the clearest whose lake window had at most 15\,\% cloud, cloud shadow or cirrus in the scene classification layer.
+
+\textbf{Height model.} The Copernicus GLO-30 surface model (30\,m) \cite{guth,cophandbook}, read from its public cloud archive. It includes buildings and trees.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig1_locations.png}
+\caption{Locations of the 30 transcribed HMDA FTL sheets (centroid of each vertex table), by sample group and register status. One sheet prints its longitude as 72\textdegree\,E and is drawn at 78\textdegree\,E.}
+\label{fig:loc}
+\end{figure}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{fig2_sheet_example.png}
+\caption{Part of a published HMDA FTL sheet (Pethala Kunta, ID 1306): (a) the drawn FTL line with its hatched 9\,m buffer and the dam along the bottom, (b) the printed vertex table (latitude, longitude, side length), (c) the lake-details box with printed area, level, perimeter and dam length.}
+\label{fig:sheet}
+\end{figure*}
+
+\section{Proposed Methodology}
+Fig.~\ref{fig:pipeline} shows the whole pipeline. HMDA's records enter on the left and are turned into checked coordinates; the two satellite methods run in parallel; both are measured against HMDA's line in the same way.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[font=\scriptsize]
+\tikzset{col/.style={box, anchor=north west, minimum height=1.45cm, align=left}}
+\def\xa{0}\def\xb{4.0}\def\xc{9.35}\def\xd{13.55}
+\def\ya{0}\def\yb{-2.0}\def\yc{-4.0}
+\foreach \x/\t in {\xa/Inputs,\xb/Processing,\xc/Evaluation,\xd/Use}{\node[font=\scriptsize\itshape, anchor=west] at (\x,0.4) {\t};}
+\node[col, text width=3.15cm] (hmda) at (\xa,\ya) {\textbf{HMDA lakes portal}\\FTL sheets, cadastral\\maps and survey-number\\statements (scanned)};
+\node[col, text width=3.15cm] (s2) at (\xa,\yb) {\textbf{Sentinel-2 L2A}\\one clear post-monsoon\\scene a year, 2019--2025};
+\node[col, text width=3.15cm] (dem) at (\xa,\yc) {\textbf{Copernicus GLO-30}\\30\,m height model\\(includes buildings)};
+\node[col, text width=4.85cm] (dig) at (\xb,\ya) {\textbf{Sheet digitisation}\\text recognition + reading by eye\\side-length checksum ($\le$\,0.35\,m)\\checks: region, closure, perimeter};
+\node[col, text width=4.85cm] (ma) at (\xb,\yb) {\textbf{Method A: observed water}\\MNDWI, Otsu threshold per lake\\yearly water masks combined into\\the maximum observed extent};
+\node[col, text width=4.85cm] (mb) at (\xb,\yc) {\textbf{Method B: printed level}\\fill from the lake bed up to the\\printed FTL level; spill test at a\\1\,km window};
+\node[col, text width=3.6cm, fill=gray!12] (ref) at (\xc,\ya) {\textbf{HMDA's line}\\the reference: checked\\vertices, tabulated shore};
+\node[col, text width=3.6cm] (ev) at (\xc,\yb) {\textbf{Comparison}\\area as \% of printed area\\gap along shore, every 5\,m\\share within 30\,m; IoU};
+\node[col, text width=3.45cm] (cad) at (\xd,\ya) {\textbf{Cadastral placement}\\drawn FTL line fitted\\to the sheet's vertices};
+\node[col, text width=3.45cm, fill=gray!12] (out) at (\xd,\yb) {\textbf{Outcome}\\use the notified line where\\it exists; withhold the\\answer where it does not};
+\draw[arr] (hmda) -- (dig);
+\draw[arr] (s2) -- (ma);
+\draw[arr] (dem) -- (mb);
+\draw[arr] (dig) -- (ref);
+\draw[arr] (ref) -- (ev);
+\draw[arr] (ref) -- (cad);
+\draw[arr] ([yshift=2mm]ma.east) -- ([yshift=2mm]ev.west);
+\draw[arr] (mb.east) -- ++(0.16,0) |- ([yshift=-5mm]ev.west);
+\draw[arr] (ev) -- (out);
+\draw[arr, dashed] ([yshift=-5mm]dig.west) -- ++(-0.22,0) |- ([yshift=3mm]mb.west);
+\node[font=\tiny, rotate=90, fill=white, inner sep=1pt] at ($([yshift=-5mm]dig.west)!0.5!([yshift=3mm]mb.west) + (-0.22,0)$) {printed FTL level};
+\end{tikzpicture}
+\caption{Proposed pipeline. HMDA's records are digitised and checked, then serve as the reference against which two free-data reconstructions are measured in the same way. The cadastral map is placed on the ground using the same checked vertices.}
+\label{fig:pipeline}
+\end{figure*}
+
+\subsection{Sheet Digitisation and Checks}
+Fig.~\ref{fig:flow} shows the digitisation loop. Each sheet is rendered from the PDF, the vertex table is cropped and enlarged, and the macOS Vision text recogniser reads it. Wherever a sheet prints side lengths, every side computed from the transcribed coordinates (geodesic distance on WGS84) is compared with the printed one. A mismatch above 0.35\,m sends the row back to be read by eye on the original scan. Where a digit is ambiguous between look-alike characters (5/6, 3/8/9), the choice that matches the printed side is kept and logged. Values are stored exactly as printed, including any apparent error.
+
+Each sheet is then checked for internal consistency: (1) all vertices lie inside Telangana; (2) the vertices form a simple closed polygon; (3) printed sides agree with computed ones within 5\,m (or 5\,\%), and the printed perimeter agrees within 2\,\%. The dam side of most sheets is drawn as a curve without coordinates, so the perimeter is accepted if it matches either the straight closing side or the printed dam length. This allowance was written after examining this sample and must be frozen before any larger one.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[node distance=3.4mm]
+\node[stp] (a) {Scanned FTL sheet (PDF)};
+\node[stp, below=of a] (b) {Render, crop and enlarge the vertex table};
+\node[stp, below=of b] (c) {Text recognition (macOS Vision);\\parse rows: lat, lon, side};
+\node[dec, below=of c] (d) {$|d_{\mathrm{geo}}-d_{\mathrm{printed}}|$\\$\le 0.35$\,m?};
+\node[stp, right=4mm of d, text width=2.1cm] (e) {Read row by eye; settle look-alike digit by side length; log it};
+\node[stp, below=4mm of d] (f) {Store as printed, with how it was read};
+\node[dec, below=of f] (g) {Region, closure,\\perimeter $\le$\,2\,\%?};
+\node[stp, below=5mm of g, text width=2.3cm] (h) {Self-consistent sheet};
+\node[stp, right=4mm of g, text width=2.1cm] (i) {Flagged: refer to HMDA};
+\draw[arr] (a) -- (b); \draw[arr] (b) -- (c); \draw[arr] (c) -- (d);
+\draw[arr] (d) -- node[right, font=\tiny] {yes} (f);
+\draw[arr] (d) -- node[above, font=\tiny] {no} (e);
+\draw[arr] (e.north) |- (c.east);
+\draw[arr] (f) -- (g);
+\draw[arr] (g) -- node[right, font=\tiny] {yes} (h);
+\draw[arr] (g) -- node[above, font=\tiny] {no} (i);
+\end{tikzpicture}
+\caption{Digitisation and checking of one HMDA FTL sheet. The sheet's own printed side lengths act as a checksum on every transcribed vertex.}
+\label{fig:flow}
+\end{figure}
+
+\subsection{Method A: Maximum Observed Water Extent}
+For each accepted scene we compute the Modified Normalised Difference Water Index
+\begin{equation}
+\mathrm{MNDWI} = \frac{\rho_{\mathrm{G}} - \rho_{\mathrm{SWIR1}}}{\rho_{\mathrm{G}} + \rho_{\mathrm{SWIR1}}}
+\end{equation}
+\cite{xu} on a 20\,m grid, using bands B03 and B11. A threshold is chosen by Otsu's method \cite{otsu} inside a window extending 600\,m around the lake, with a floor of 0 so that land is never split from land. Water connected to the lake is kept, speckle is removed, and the yearly masks are combined into the maximum observed extent.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\columnwidth]{fig6_cadastral.png}
+\caption{HMDA's cadastral map of Gudem Cheruvu (ID 1928) placed on the ground by fitting its drawn FTL line (blue) to the sheet's tabulated vertices (yellow): 0.343\,m per pixel, 4.8\textdegree{} rotation; drawn line within a median 3.8\,m of the vertices (90\,\% within 14\,m). Single lake.}
+\label{fig:cadastral}
+\end{figure}
+
+\subsection{Method B: Printed Level on the Height Model}
+Twenty-six sheets print their FTL level as a height above sea level; four use a local datum and are skipped. For each, we start at the lowest height-model cell inside HMDA's line and fill every 8-connected cell at or below the printed level, within a window 1\,km beyond the line. A fill reaching the window edge is counted as \emph{spilled}. These rules were fixed before any result was seen. A variant shifts each lake's level by the median height difference of the other lakes (leave-one-out).
+
+\subsection{Comparison Metrics}
+Because the dam side has no coordinates, distances are measured only along the tabulated shore: points every 5\,m along HMDA's line, each with its distance to the nearest edge of the reconstructed area. We report the median and 95th percentile of this gap, the share of shore within 30\,m (the larger statutory buffer), the reconstructed area as a share of the area printed on the sheet, and the intersection over union (IoU) where a closed region exists.
+
+\subsection{Placing the Cadastral Map}
+The blue FTL line on the cadastral scan is extracted by colour and matched to the line through the same lake's tabulated vertices with a four-parameter transform (scale $s$, rotation $\theta$, shift $t_x, t_y$):
+\begin{equation}
+\begin{bmatrix}E\\N\end{bmatrix} = s\begin{bmatrix}\cos\theta & -\sin\theta\\ \sin\theta & \cos\theta\end{bmatrix}\begin{bmatrix}x\\-y\end{bmatrix} + \begin{bmatrix}t_x\\t_y\end{bmatrix},
+\end{equation}
+where $(x,y)$ are pixel coordinates and $(E,N)$ UTM metres. The transform is refined by iterative closest point with a robust loss, ignoring the farthest 10\,\% of pixels in each round.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{fig3_methodA.png}
+\caption{Method A on the seven named lakes: HMDA's tabulated shore (black; dotted: dam side, drawn but not tabulated) and the maximum post-monsoon water extent observed by Sentinel-2 in 2019--2025 (blue), with the observed area as a share of the printed area and the median gap along the tabulated shore. *Longitude printed as 72\textdegree{} and read as 78\textdegree.}
+\label{fig:methodA}
+\end{figure*}
+
+\section{Implementation}
+The pipeline is written in Python (rasterio, shapely, pyproj, scikit-image, pystac-client) and runs on a laptop without a Google Earth Engine account: Sentinel-2 and the height model are read as cloud-optimised files over HTTP, and only the lake window is downloaded. Every output row carries a run identifier, the code commit and a hash of all parameters, so a result can be traced to the exact code and settings that produced it. The repository includes 87 automated tests, among them tests that the transcribed decimal degrees equal the printed degree--minute--second values and that no pilot result is counted as a published error rate. All numbers in this paper are generated by a script from recorded files.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.88\textwidth]{fig4_methodB.png}
+\caption{Method B on the Copernicus GLO-30 height model (colour: height minus printed FTL level) within about 1\,km of the lake: (a) Pedda Cheruvu, Ramanthapur, where the fill stays in the window but covers 0.35 times the printed area (IoU 0.33); (b) Gudem Cheruvu, where the fill spills out of the window, as it did for 20 of the 26 lakes.}
+\label{fig:methodB}
+\end{figure*}
+
+\section{Results}
+\subsection{Transcription and Sheet Consistency}
+Table~\ref{tab:transcription} summarises the transcription. Of 1,082 printed sides on 28 sheets, 1,058 (97.8\,\%) match the transcribed coordinates within 0.35\,m, with a median difference of 0.03\,m. Leaving out the sides whose digits were settled using the printed length, 1,015 of 1,039 match within 0.35\,m and 1,027 within 5\,m. All 12 sides that differ by more than 5\,m lie on a single sheet.
+
+\begin{table}[t]
+\caption{Transcription of 30 HMDA FTL sheets}
+\label{tab:transcription}
+\centering
+\footnotesize
+\begin{tabular}{>{\raggedright\arraybackslash}p{5.2cm}r}
+\toprule
+Item & Value\\
+\midrule
+Vertices transcribed & 1,153\\
+\quad read by text recognition & 796\\
+\quad read by eye & 332\\
+\quad look-alike digit settled by printed side & 25\\
+Sheets printing side lengths & 28 of 30\\
+Printed sides checked & 1,082\\
+\quad within 0.35\,m & 1,058 (97.8\,\%)\\
+\quad within 5\,m & 1,070 (98.9\,\%)\\
+Median $|d_{\mathrm{geo}}-d_{\mathrm{printed}}|$ & 0.03\,m\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:flags} gives the consistency checks. In the random group, none of the 14 finally notified sheets and 3 of the 7 preliminary sheets were flagged. Before the dam side was allowed for, 8 of the 21 random sheets failed the perimeter check, which shows how much a straight closing line can mislead. One named sheet prints a longitude of 72\textdegree{} instead of 78\textdegree{} on all of its 53 vertices; read as 78\textdegree, it passes all checks.
+
+\begin{table}[t]
+\caption{Sheets flagged by the consistency checks}
+\label{tab:flags}
+\centering
+\footnotesize
+\begin{tabular}{llrr}
+\toprule
+Group & Register status & Sheets & Flagged\\
+\midrule
+Random & Final & 14 & 0\\
+Random & Preliminary & 7 & 3\\
+Named & Final & 1 & 1\\
+Named & Preliminary & 8 & 3\\
+\midrule
+All & & 30 & 7\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig5_heights.png}
+\caption{Height-model height along HMDA's tabulated shore minus the printed FTL level for 26 sheets: median $+0.95$\,m, middle half $+0.35$ to $+1.38$\,m (shaded). One sheet ($-19.9$\,m) is off scale.}
+\label{fig:heights}
+\end{figure}
+
+\subsection{Method A: Observed Water}
+Table~\ref{tab:methodA} and Fig.~\ref{fig:methodA} compare the maximum observed water extent with HMDA's line on the seven named lakes. The satellite water covered a median of 50\,\% of the area printed on the sheet (range 32--69\,\%). Along the tabulated shore, the median gap was 40--145\,m, and only 0--40\,\% of the shore lay within 30\,m of the water. In every lake, 96--100\,\% of HMDA's tabulated shore lay outside the observed water: the water sits inside the notified line. These lakes were chosen by us, so they illustrate the pattern but do not give a rate.
+
+\begin{table}[t]
+\caption{Method A against HMDA's line (seven named lakes)}
+\label{tab:methodA}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}\begin{tabular}{>{\raggedright\arraybackslash}p{3.6cm}rrr}
+\toprule
+Lake & Area seen & Median & Shore\\
+ & (\% printed) & gap (m) & $\le$30\,m (\%)\\
+\midrule
+Pedda Ch., Ramanthapur & 37 & 119 & 18\\
+Mir Alam Tank & 69 & 56 & 21\\
+Gurram Cheruvu & 32 & 145 & 0\\
+Nalla Ch., Kukatpally & 49 & 65 & 0\\
+Durgam Cheruvu & 50 & 40 & 40\\
+Nalla Ch., Uppal & 58 & 58 & 17\\
+Pedda Ch., Ameenpur & 63 & 82 & 6\\
+\midrule
+Median & 50 & 65 & 17\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\subsection{Method B: Printed Level on the Height Model}
+Along HMDA's tabulated shore, the height model read a median of $+0.95$\,m above the printed level (middle half $+0.35$ to $+1.38$\,m; Fig.~\ref{fig:heights}); one sheet was an outlier at $-19.9$\,m. The sheets and the model therefore broadly share a datum. Tracing the level, however, did not reproduce the line (Table~\ref{tab:methodB}, Fig.~\ref{fig:methodB}). In 20 of the 26 lakes the fill spilled out of the window, one produced no region, and the remaining five reached an IoU of only 0.00--0.33. Shifting each level by the other lakes' median made it worse: 24 of 26 spilled.
+
+\begin{table}[t]
+\caption{Method B on 26 sheets with a level above sea level}
+\label{tab:methodB}
+\centering
+\footnotesize
+\begin{tabular}{p{4.6cm}rr}
+\toprule
+Outcome & Raw & Shifted\\
+\midrule
+Spilled beyond 1\,km window & 20 & 24\\
+No region (bed above level) & 1 & 0\\
+Closed region & 5 & 2\\
+\quad IoU with HMDA's polygon & 0.00--0.33 & 0.00--0.40\\
+\midrule
+Height on HMDA's line $-$ printed level & \multicolumn{2}{r}{median $+0.95$\,m}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+
+\subsection{Placing a Cadastral Map on the Ground}
+For Gudem Cheruvu, the fitted transform has a scale of 0.343\,m per pixel and a rotation of 4.8\textdegree. The drawn line then lies within a median of 3.8\,m of HMDA's vertices (90\,\% within 14\,m; Fig.~\ref{fig:cadastral}), so the survey parcels drawn on the map can be related to ground positions. An automatic attempt to cut out individual parcels was only partly successful: two closed parcels came out at 1.11--1.13 and 0.68--0.71 times their listed areas, while three others merged through gaps in faint lines. Parcels therefore need to be traced by hand on the placed map.
+
+
+\section{Discussion}
+\textbf{Observed water is not the lake.} The FTL marks the lake when full. Many years are not full; parts of lake beds are silted, covered by plants or built on; and one post-monsoon scene per year can miss the highest water. In all seven lakes the satellite water lay inside HMDA's line, so Method A is a lower bound on the lake, not an estimate of its legal edge. The 9\,m and 30\,m buffers are smaller than every median gap we measured, so a tool that treated observed water as the lake would misjudge land within the buffer and well beyond it.
+
+\textbf{Level agrees, line does not.} That the height model reads close to the printed FTL along HMDA's shore suggests the sheets and the model share a datum. The failure is one of resolution: lake beds lie only a few metres below the FTL (median 2.1\,m), and at 30\,m the model does not resolve the dams that hold the water in, so a level fill escapes. A finer surface model might change this; with free 30\,m data it does not work.
+
+\textbf{Digitisation needs a checksum.} The sheets' own side lengths made a strong check: they caught reading errors and a small number of internal inconsistencies, such as a longitude printed as 72\textdegree. A digitisation pipeline should apply such checks before any line is used, and should refer the person to HMDA when a sheet cannot be resolved.
+
+\textbf{Implications for public tools.} Where HMDA has published a line, a tool should use it. Where it has not, the honest answer is \emph{no notified line yet}, not a satellite estimate. A position-based answer should also decline when the GPS uncertainty, often several metres in cities \cite{merry}, is larger than the distance to the line.
+
+\section{Limitations and Future Work}
+\textbf{Single reading.} All transcriptions are one reading by the authors; an independent second reading is in progress, and two sheets print no side lengths to check against.
+
+\textbf{Sample size.} Seven lakes for Method A, 26 for Method B and one lake for the cadastral test are enough to show the pattern, not to estimate a city-wide rate.
+
+\textbf{Imagery.} Method A used one post-monsoon scene per year for 2019--2025. Future work will apply the base paper's water-frequency analysis \cite{shukla,zou} from 2004 onwards to show each lake's history beside the notified line.
+
+\textbf{Survey numbers.} Placing more cadastral maps, with parcels traced by hand, would let a GPS position be related to HMDA's survey-number statements, answering with HMDA's own records rather than an estimate.
+
+Nothing in this study is a legal determination. HMDA's documents are used as published on its lakes portal.
+
+\section{Conclusion}
+Free satellite data, used either as observed water or as a traced level, did not reproduce HMDA's notified FTL lines: observed water covered 32--69\,\% of the notified area with median gaps of 40--145\,m, and a traced level spilled out of 20 of 26 lakes. The notified line should remain the basis of any public answer, with the answer withheld where no line exists. The checked transcription of HMDA's sheets and the placement of its cadastral maps are the first steps towards tools that answer from HMDA's own records.
+
+\section*{Acknowledgment}
+We thank our guide, Dr.\ Ruqqaiya Begum, and the Department of Computer Science and Engineering, Vardhaman College of Engineering, Hyderabad.
+
+\begin{thebibliography}{99}
+\bibitem{newsmeter} A. C. Williams, ``Hyderabad lakes shrink by 61\% from 1979 to 2024: NRSC,'' \emph{NewsMeter}, 12 Aug. 2024. [Online]. Available: \url{https://newsmeter.in/top-stories/hyderabad-lakes-shrink-by-61-percent-from-1979-to-2024-nrsc-734065}
+\bibitem{deccan} N. Bommala, ``Hyderabad's shrinking lakes trigger HYDRAA action plan,'' \emph{Deccan Chronicle}, 18 Mar. 2026.
+\bibitem{go168} Government of Andhra Pradesh, Municipal Administration \& Urban Development (M) Dept., ``Andhra Pradesh Building Rules, 2012,'' G.O.Ms.No.168, 7 Apr. 2012.
+\bibitem{hmdanotif} Hyderabad Metropolitan Development Authority, Lake Protection Committee, ``Preliminary notification of Full Tank Level boundaries and buffer zones of lakes/water bodies in Hyderabad Metropolitan Region (6th phase, outside ORR),'' No. 613/HMDA/Dev/EE L\&P/2015/Noti 6th Phase(ORR), 16 Jul. 2016.
+\bibitem{hmdaportal} Hyderabad Metropolitan Development Authority, ``HMDA Lakes'' register. [Online]. Available: \url{https://lakes.hmda.gov.in/} (accessed 6 Dec. 2026).
+\bibitem{shukla} A. Shukla, E. Rajasekaran, and R. Ramsankaran, ``Assessing surface water resilience in India's largest tech city: Remote sensing insights into urbanization and climate change impacts,'' \emph{J. Indian Soc. Remote Sens.}, vol. 53, no. 12, pp. 4203--4222, 2025, doi: 10.1007/s12524-025-02245-5.
+\bibitem{zou} Z. Zou, J. Dong, M. A. Menarguez, X. Xiao, Y. Qin, R. B. Doughty, K. V. Hooker, and K. D. Hambright, ``Continued decrease of open surface water body area in Oklahoma during 1984--2015,'' \emph{Sci. Total Environ.}, vol. 595, pp. 451--460, 2017, doi: 10.1016/j.scitotenv.2017.03.259.
+\bibitem{mcfeeters} S. K. McFeeters, ``The use of the Normalized Difference Water Index (NDWI) in the delineation of open water features,'' \emph{Int. J. Remote Sens.}, vol. 17, no. 7, pp. 1425--1432, 1996, doi: 10.1080/01431169608948714.
+\bibitem{xu} H. Xu, ``Modification of normalised difference water index (NDWI) to enhance open water features in remotely sensed imagery,'' \emph{Int. J. Remote Sens.}, vol. 27, no. 14, pp. 3025--3033, 2006, doi: 10.1080/01431160600589179.
+\bibitem{feyisa} G. L. Feyisa, H. Meilby, R. Fensholt, and S. R. Proud, ``Automated Water Extraction Index: A new technique for surface water mapping using Landsat imagery,'' \emph{Remote Sens. Environ.}, vol. 140, pp. 23--35, 2014, doi: 10.1016/j.rse.2013.08.029.
+\bibitem{otsu} N. Otsu, ``A threshold selection method from gray-level histograms,'' \emph{IEEE Trans. Syst., Man, Cybern.}, vol. 9, no. 1, pp. 62--66, 1979, doi: 10.1109/TSMC.1979.4310076.
+\bibitem{pekel} J.-F. Pekel, A. Cottam, N. Gorelick, and A. S. Belward, ``High-resolution mapping of global surface water and its long-term changes,'' \emph{Nature}, vol. 540, no. 7633, pp. 418--422, 2016, doi: 10.1038/nature20584.
+\bibitem{drusch} M. Drusch \emph{et al.}, ``Sentinel-2: ESA's optical high-resolution mission for GMES operational services,'' \emph{Remote Sens. Environ.}, vol. 120, pp. 25--36, 2012, doi: 10.1016/j.rse.2011.11.026.
+\bibitem{guth} P. L. Guth and T. M. Geoffroy, ``LiDAR point cloud and ICESat-2 evaluation of 1 second global digital elevation models: Copernicus wins,'' \emph{Trans. GIS}, vol. 25, no. 5, pp. 2245--2261, 2021, doi: 10.1111/tgis.12825.
+\bibitem{cophandbook} Airbus Defence and Space, \emph{Copernicus DEM Product Handbook}, GEO.2018-1988-2, ver. 5.0, 29 Nov. 2022.
+\bibitem{bhatt} C. M. Bhatt and G. S. Rao, ``HAND (height above nearest drainage) tool and satellite-based geospatial analysis of Hyderabad (India) urban floods, September 2016,'' \emph{Arab. J. Geosci.}, vol. 11, no. 19, Art. no. 600, 2018, doi: 10.1007/s12517-018-3952-1.
+\bibitem{rangari} V. A. Rangari, C. M. Bhatt, and N. V. Umamahesh, ``Rapid assessment of the October 2020 Hyderabad urban flood and risk analysis using geospatial data,'' \emph{Curr. Sci.}, vol. 120, no. 12, pp. 1840--1847, 2021, doi: 10.18520/cs/v120/i12/1840-1847.
+\bibitem{yeshaswini} V. Yeshaswini \emph{et al.}, ``Statistical assessment and spatial analysis of Hyderabad's lakes through Water Quality Indices,'' \emph{Environ. Earth Sci.}, vol. 85, no. 6, Art. no. 150, 2026, doi: 10.1007/s12665-026-12872-x.
+\bibitem{wagh} P. Wagh, J. M. Sojan, S. J. Babu, R. Valsala, S. Bhatia, and R. Srivastav, ``Indicative lake water quality assessment using remote sensing images---Effect of COVID-19 lockdown,'' \emph{Water}, vol. 13, no. 1, Art. no. 73, 2021, doi: 10.3390/w13010073.
+\bibitem{vidyapogu} P. Vidyapogu and I. Jonnalagadda, ``From contested commons to ornamental ecologies: Environmental casteism and the blocked dialectic of urban lakes in Hyderabad,'' \emph{Environ. Plan. E: Nature Space}, 2025, doi: 10.1177/25148486251383808.
+\bibitem{singh} M. Singh and R. Sinha, ``Degradation status and water-quality assessment of the lakes in and around Hyderabad (India) using multi-temporal remote sensing data and GIS,'' presented at the AGU Fall Meeting, New Orleans, LA, USA, Dec. 2021, Abstract H45S-1408.
+\bibitem{kulranjan} R. Kulranjan and V. Srinivasan, ``Cascading urban lakes: how spatial, temporal, and anthropogenic characteristics control lake behavior,'' \emph{Front. Water}, vol. 8, Art. no. 1778071, 2026, doi: 10.3389/frwa.2026.1778071.
+\bibitem{kuikel} S. Kuikel, S. Subedi, and T. P. P. Sharma, ``Evaluating lakes boundary change: A case study from Ward Number 26 of Pokhara Metropolitan City,'' \emph{The Himalayan Review}, vol. 45, no. 1, pp. 74--87, 2024, doi: 10.3126/hr.v45i1.68170.
+\bibitem{petitpierre} R. Petitpierre and P. Guhennec, ``Effective annotation for the automatic vectorization of cadastral maps,'' \emph{Digit. Scholarsh. Humanit.}, vol. 38, no. 3, pp. 1227--1237, 2023, doi: 10.1093/llc/fqad006.
+\bibitem{merry} K. Merry and P. Bettinger, ``Smartphone GPS accuracy study in an urban environment,'' \emph{PLOS ONE}, vol. 14, no. 7, Art. no. e0219890, 2019, doi: 10.1371/journal.pone.0219890.
+\end{thebibliography}
+
+\end{document}

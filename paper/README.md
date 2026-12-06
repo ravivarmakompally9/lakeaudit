@@ -1,5 +1,9 @@
 # Paper draft (6 Dec 2026)
 
+**Main version: `HMDA_FTL_satellite_evaluation.pdf`**, IEEE conference template (LaTeX), 8 pages, built from `latex/main.tex`
+with `tectonic -X compile main.tex` (run inside `latex/`; figures are read from `figures/`). It can also be uploaded to Overleaf
+with the `figures/` folder. The Word file below is the earlier, superseded version.
+
 - `HMDA_FTL_satellite_evaluation_draft.docx`: the draft, two-column IEEE-style layout. Built from `final.md` with
   `node build_docx.js final.md HMDA_FTL_satellite_evaluation_draft.docx` (needs `npm install docx@9`).
 - `numbers.json` (from `make_numbers.py`): every number quoted, with its source file. `register_counts.json`: the portal counts.
