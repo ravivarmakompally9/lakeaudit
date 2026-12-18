@@ -1,20 +1,8 @@
-numpy>=1.26
-pandas>=2.0
-rasterio>=1.3.9
+# Vercel deploy branch: only what the lookup service (lakeaudit/api.py) imports.
+# The full pipeline's requirements are on master.
+fastapi>=0.110
+pyyaml>=6.0
 shapely>=2.0
 pyproj>=3.6
-geopandas>=0.14
-pystac-client>=0.7
-scikit-image>=0.22
-matplotlib>=3.8
-pyyaml>=6.0
-requests>=2.31
-pdfplumber>=0.11
-fastapi>=0.110
-uvicorn>=0.29
-# optional: PostGIS ingestion
-# psycopg2-binary>=2.9
-pytest
-httpx
-qrcode                # "Open on phone" QR code (optional: the server runs without it)
-playwright            # browser tests (then: python -m playwright install chromium)
+numpy>=1.26
+qrcode>=7.4

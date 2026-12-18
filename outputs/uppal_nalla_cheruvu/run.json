@@ -1,0 +1,83 @@
+{
+  "run_id": "run_20260918T171341Z_a796c4",
+  "started_utc": "2026-09-18T17:13:41+00:00",
+  "code_version": "0.2.0",
+  "code_commit": "8f5bf811a4",
+  "params_hash": "d364e37f32ed72b6",
+  "config_files": [
+    "configs/lakes.yaml",
+    "configs/thresholds.yaml"
+  ],
+  "lake": {
+    "id": "uppal_nalla_cheruvu",
+    "name": "Nalla Cheruvu (Uppal)",
+    "seed_source": "osm_cached_2026-09-18",
+    "seed_verified": false,
+    "notification_status": "unknown",
+    "dispute": false
+  },
+  "data_source": "stac",
+  "summary": {
+    "years_requested": [
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ],
+    "years_with_data": [
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024
+    ],
+    "years_insufficient": [],
+    "years_no_open_water": [
+      2025
+    ],
+    "boundary": {
+      "method": "max_observed_extent",
+      "years_used": [
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024
+      ],
+      "scene_ids": [
+        "S2A_44QKE_20191110_1_L2A",
+        "S2B_43QHV_20201109_1_L2A",
+        "S2A_43QHV_20211219_1_L2A",
+        "S2A_44QKE_20221224_0_L2A",
+        "S2B_44QKE_20231025_0_L2A",
+        "S2B_43QHV_20241218_0_L2A"
+      ],
+      "extent_area_m2": 155744.6,
+      "extent_area_ha": 15.574,
+      "extent_area_acres": 38.49,
+      "area_class": "large",
+      "buffer_width_m": 30
+    },
+    "structures": {
+      "counts": {
+        "inside_extent": 0,
+        "in_buffer": 0,
+        "outside": 536
+      },
+      "footprint_area_m2": {
+        "inside_extent": 0.0,
+        "in_buffer": 0.0,
+        "outside": 71108.0
+      },
+      "total": 536,
+      "caveat": "counts are as detected by the footprint source; OSM coverage is partial and Open Buildings recall in South Asia is ~77%"
+    },
+    "structures_footprints_from": "cache/buildings, OSM fetched 2026-09-18T16:32Z",
+    "elapsed_s": 67.7
+  }
+}

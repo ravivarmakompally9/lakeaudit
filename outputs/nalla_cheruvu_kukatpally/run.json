@@ -1,0 +1,77 @@
+{
+  "run_id": "run_20260918T170803Z_24bdb3",
+  "started_utc": "2026-09-18T17:08:03+00:00",
+  "code_version": "0.2.0",
+  "code_commit": "8f5bf811a4",
+  "params_hash": "d364e37f32ed72b6",
+  "config_files": [
+    "configs/lakes.yaml",
+    "configs/thresholds.yaml"
+  ],
+  "lake": {
+    "id": "nalla_cheruvu_kukatpally",
+    "name": "Nalla Cheruvu (Kukatpally)",
+    "seed_source": "osm_cached_2026-09-18",
+    "seed_verified": false,
+    "notification_status": "unknown",
+    "dispute": false
+  },
+  "data_source": "stac",
+  "summary": {
+    "years_requested": [
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ],
+    "years_with_data": [
+      2022,
+      2024,
+      2025
+    ],
+    "years_insufficient": [],
+    "years_no_open_water": [
+      2019,
+      2020,
+      2021,
+      2023
+    ],
+    "boundary": {
+      "method": "max_observed_extent",
+      "years_used": [
+        2022,
+        2024,
+        2025
+      ],
+      "scene_ids": [
+        "S2A_44QKE_20221224_0_L2A",
+        "S2B_43QHV_20241218_0_L2A",
+        "S2B_43QHV_20251213_1_L2A"
+      ],
+      "extent_area_m2": 53718.7,
+      "extent_area_ha": 5.372,
+      "extent_area_acres": 13.27,
+      "area_class": "small",
+      "buffer_width_m": 9
+    },
+    "structures": {
+      "counts": {
+        "inside_extent": 0,
+        "in_buffer": 0,
+        "outside": 645
+      },
+      "footprint_area_m2": {
+        "inside_extent": 0.0,
+        "in_buffer": 0.0,
+        "outside": 98057.8
+      },
+      "total": 645,
+      "caveat": "counts are as detected by the footprint source; OSM coverage is partial and Open Buildings recall in South Asia is ~77%"
+    },
+    "structures_footprints_from": "cache/buildings, OSM fetched 2026-09-18T17:06Z",
+    "elapsed_s": 55.6
+  }
+}

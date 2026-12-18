@@ -1,0 +1,7 @@
+{
+  "functions": {
+    "index.py": {
+      "excludeFiles": "{.git/**,paper/**,report/**,reference/**,research/**,docs/**,tests/**,cache/**,sample_data/**,scripts/**,db/**,presentation/**,lakeaudit/vendor/**}"
+    }
+  }
+}

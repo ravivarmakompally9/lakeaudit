@@ -1,0 +1,94 @@
+{
+  "lake_id": "ameenpur_cheruvu",
+  "lake_name": "Ameenpur Cheruvu",
+  "ours": {
+    "layer": "max_observed_extent",
+    "is": "maximum post-monsoon water extent observed by Sentinel-2 since 2019 \u2014 one witness to the FTL, not the FTL",
+    "run_id": "run_20260918T171116Z_41ba5e",
+    "code_commit": "8f5bf811a4",
+    "params_hash": "d364e37f32ed72b6",
+    "data_source": "stac",
+    "scene_ids": [
+      "S2A_44QKE_20191110_1_L2A",
+      "S2B_43QHV_20201109_1_L2A",
+      "S2A_43QHV_20211219_1_L2A",
+      "S2A_44QKE_20221224_0_L2A",
+      "S2B_44QKE_20231025_0_L2A",
+      "S2B_43QHV_20241218_0_L2A",
+      "S2B_43QHV_20251213_1_L2A"
+    ],
+    "years_used": [
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ]
+  },
+  "reference": {
+    "kind": "osm_shoreline",
+    "is": "OpenStreetMap community-mapped shoreline. Not the FTL. It is also the seed that picks which water body is the lake, so it is not fully independent of our line",
+    "path": "cache/seeds/ameenpur_cheruvu.geojson",
+    "sha256": "95741e4301a250c48a6fc20e621c4fd94f9d0833a289d267f45615bba2e20848",
+    "date": "2026-09-18T16:21Z",
+    "gates": null
+  },
+  "metrics": {
+    "iou": 0.8606,
+    "area_ours_acres": 287.66,
+    "area_ref_acres": 312.74,
+    "area_error_pct": -8.02,
+    "overlap_acres": 278.04,
+    "ours_only_acres": 9.95,
+    "ref_only_acres": 35.07,
+    "gap_ref_to_ours_m": {
+      "mean": 26.2,
+      "median": 16.7,
+      "p90": 55.7,
+      "p95": 90.0,
+      "max": 177.1,
+      "n_samples": 1236
+    },
+    "gap_ours_to_ref_m": {
+      "mean": 29.2,
+      "median": 19.2,
+      "p90": 55.2,
+      "p95": 89.7,
+      "max": 206.8,
+      "n_samples": 1464
+    },
+    "hausdorff_m": 206.8,
+    "ref_line_outside_ours": 0.7241,
+    "ref_line_within_m": {
+      "9": 0.2451,
+      "20": 0.5639,
+      "30": 0.7241,
+      "60": 0.911
+    },
+    "worst_gap": {
+      "lat": 17.518475,
+      "lon": 78.330427,
+      "gap_m": 177.1,
+      "ref_outside_ours": true
+    },
+    "step_m": 5.0,
+    "gap_measured_on": "from the outer shoreline (islands dropped) of each piece that overlaps the other line, to any edge of the other line; pieces with no overlap are listed separately",
+    "no_part_overlaps": false,
+    "ref_parts": 1,
+    "ref_parts_unmatched": [],
+    "ref_unmatched_acres": 0,
+    "ours_parts": 1,
+    "ours_parts_unmatched": [],
+    "inner_rings": {
+      "ours": 0,
+      "ref": 0
+    }
+  },
+  "synthetic": false,
+  "counts_toward_published_error_rate": false,
+  "why_not_counted": "reference is osm_shoreline, not a gated notified FTL",
+  "validated_utc": "2026-09-18T17:16:07+00:00",
+  "validator_commit": "8f5bf811a4"
+}

@@ -1,0 +1,94 @@
+{
+  "lake_id": "mir_alam_tank",
+  "lake_name": "Mir Alam Tank",
+  "ours": {
+    "layer": "max_observed_extent",
+    "is": "maximum post-monsoon water extent observed by Sentinel-2 since 2019 \u2014 one witness to the FTL, not the FTL",
+    "run_id": "run_20260918T171013Z_12819f",
+    "code_commit": "8f5bf811a4",
+    "params_hash": "d364e37f32ed72b6",
+    "data_source": "stac",
+    "scene_ids": [
+      "S2A_44QKE_20191110_1_L2A",
+      "S2B_43QHV_20201109_1_L2A",
+      "S2A_43QHV_20211219_1_L2A",
+      "S2A_43QHV_20221224_1_L2A",
+      "S2B_44QKE_20231025_0_L2A",
+      "S2B_43QHV_20241218_0_L2A",
+      "S2B_43QHV_20251213_1_L2A"
+    ],
+    "years_used": [
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ]
+  },
+  "reference": {
+    "kind": "osm_shoreline",
+    "is": "OpenStreetMap community-mapped shoreline. Not the FTL. It is also the seed that picks which water body is the lake, so it is not fully independent of our line",
+    "path": "cache/seeds/mir_alam_tank.geojson",
+    "sha256": "ac5c0ac26ec063f584efac005a0bd2a02e242665d2cbb470dbfaaa828bfc03e2",
+    "date": "2026-09-18T16:21Z",
+    "gates": null
+  },
+  "metrics": {
+    "iou": 0.7906,
+    "area_ours_acres": 278.47,
+    "area_ref_acres": 349.7,
+    "area_error_pct": -20.37,
+    "overlap_acres": 277.63,
+    "ours_only_acres": 1.12,
+    "ref_only_acres": 72.43,
+    "gap_ref_to_ours_m": {
+      "mean": 97.6,
+      "median": 21.3,
+      "p90": 403.4,
+      "p95": 521.3,
+      "max": 620.9,
+      "n_samples": 1743
+    },
+    "gap_ours_to_ref_m": {
+      "mean": 24.1,
+      "median": 17.8,
+      "p90": 58.5,
+      "p95": 77.2,
+      "max": 114.3,
+      "n_samples": 1549
+    },
+    "hausdorff_m": 620.9,
+    "ref_line_outside_ours": 0.9128,
+    "ref_line_within_m": {
+      "9": 0.2415,
+      "20": 0.4693,
+      "30": 0.5978,
+      "60": 0.7194
+    },
+    "worst_gap": {
+      "lat": 17.341525,
+      "lon": 78.427401,
+      "gap_m": 620.9,
+      "ref_outside_ours": true
+    },
+    "step_m": 5.0,
+    "gap_measured_on": "from the outer shoreline (islands dropped) of each piece that overlaps the other line, to any edge of the other line; pieces with no overlap are listed separately",
+    "no_part_overlaps": false,
+    "ref_parts": 1,
+    "ref_parts_unmatched": [],
+    "ref_unmatched_acres": 0,
+    "ours_parts": 1,
+    "ours_parts_unmatched": [],
+    "inner_rings": {
+      "ours": 3,
+      "ref": 4
+    }
+  },
+  "synthetic": false,
+  "counts_toward_published_error_rate": false,
+  "why_not_counted": "reference is osm_shoreline, not a gated notified FTL",
+  "validated_utc": "2026-09-18T17:16:06+00:00",
+  "validator_commit": "8f5bf811a4"
+}

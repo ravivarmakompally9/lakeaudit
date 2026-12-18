@@ -1,0 +1,8 @@
+year,acquired,scene_id,area_m2,area_acres,threshold,threshold_method,roi_cloud_fraction,n_valid_px,notes,run_id,code_commit,params_hash,source
+2019,2019-11-10,S2A_44QKE_20191110_1_L2A,919051.4,227.1,0.1405,otsu_roi,0.0,17747,seed px: n=3541 mndwi_med=0.606 green_med=0.0637 swir_med=0.0147 frac>0=0.67,run_20260918T171013Z_12819f,8f5bf811a4,d364e37f32ed72b6,stac
+2020,2020-11-09,S2B_43QHV_20201109_1_L2A,779198.4,192.54,0.1308,otsu_roi,0.0,17747,seed px: n=3541 mndwi_med=0.434 green_med=0.0737 swir_med=0.0293 frac>0=0.57,run_20260918T171013Z_12819f,8f5bf811a4,d364e37f32ed72b6,stac
+2021,2021-12-19,S2A_43QHV_20211219_1_L2A,879095.3,217.23,0.1729,otsu_roi,0.0,17747,seed px: n=3541 mndwi_med=0.627 green_med=0.0853 swir_med=0.0209 frac>0=0.65,run_20260918T171013Z_12819f,8f5bf811a4,d364e37f32ed72b6,stac
+2022,2022-12-24,S2A_43QHV_20221224_1_L2A,865109.9,213.77,0.1887,otsu_roi,0.0,17747,seed px: n=3541 mndwi_med=0.620 green_med=0.0835 swir_med=0.0214 frac>0=0.65,run_20260918T171013Z_12819f,8f5bf811a4,d364e37f32ed72b6,stac
+2023,2023-10-25,S2B_44QKE_20231025_0_L2A,746432.2,184.45,0.1672,otsu_roi,0.0,17747,seed px: n=3541 mndwi_med=0.411 green_med=0.0719 swir_med=0.0308 frac>0=0.55,run_20260918T171013Z_12819f,8f5bf811a4,d364e37f32ed72b6,stac
+2024,2024-12-18,S2B_43QHV_20241218_0_L2A,447939.5,110.69,0.119,otsu_roi,0.0,17747,seed px: n=3541 mndwi_med=-0.346 green_med=0.0732 swir_med=0.1410 frac>0=0.34,run_20260918T171013Z_12819f,8f5bf811a4,d364e37f32ed72b6,stac
+2025,2025-12-13,S2B_43QHV_20251213_1_L2A,473513.6,117.01,0.0399,otsu_roi,0.0,17747,seed px: n=3541 mndwi_med=-0.313 green_med=0.0821 swir_med=0.1413 frac>0=0.35,run_20260918T171013Z_12819f,8f5bf811a4,d364e37f32ed72b6,stac
