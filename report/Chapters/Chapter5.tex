@@ -1,0 +1,79 @@
+\chapter{Conclusion and Future Work}\label{ch:conclusion}
+
+\section{Conclusion}
+This Phase-I report presents the design and implementation of a system that digitises HMDA's Full Tank Level records with a built-in checksum, maps lake water from Sentinel-2 imagery in the manner of the base paper, reconstructs the FTL by two independent methods, measures both against HMDA's notified line in metres, and answers citizens only when the evidence allows. The main finding of Phase I is that free satellite data, used either as observed water or as a traced level, did not reproduce HMDA's notified lines: on seven lakes the observed water covered 32--69\,\% of the notified area with median gaps of 40--145\,m, and the traced level spilled out of 20 of 26 lakes. The notified line should therefore remain the basis of any public answer, with the answer withheld where no line exists. The red line the pipeline draws is the maximum post-monsoon water extent observed by Sentinel-2 since 2019: one witness to the FTL, never the FTL, and never a legal determination.
+
+\section{Summary of Work Completed in Phase I}
+Phase I covered problem identification, a literature survey centred on the base paper, the failure model, the requirements, the architecture, and a working, tested prototype. Specifically:
+\begin{itemize}
+\item a configuration-driven lake register and a Sentinel-2 pipeline (post-monsoon scene selection, lake-window cloud rejection, MNDWI with a per-lake Otsu threshold, maximum observed extent and buffer ring), run on real data for eight lakes, with every output row stamped with run identifier, code commit, parameter hash and scene identifiers;
+\item HMDA's register parsed (2,980 lakes, 1,352 finally notified) and 30 FTL sheets downloaded and transcribed (1,153 vertices), with 97.8\,\% of 1,082 printed sides matching within 0.35\,m;
+\item three validity gates for vertex tables, tested against deliberately damaged samples, and consistency checks on all 30 sheets, which flagged 7;
+\item Method A (observed water) and Method B (printed level on the height model) evaluated against HMDA's line with rules fixed in advance;
+\item a georeferencing method that places HMDA's cadastral map on the ground within a median 3.8\,m on one lake;
+\item a validation tool (IoU, gap in metres, area share) and a lookup service and map application that abstain when the GPS uncertainty spans the line;
+\item 87 automated tests, all passing, including browser tests of every control on desktop and phone sizes;
+\item a research paper in IEEE conference format describing the design, implementation and evaluation.
+\end{itemize}
+
+Table~\ref{tab:objstatus} gives the status of each approved objective at the end of Phase I.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{|>{\centering\arraybackslash}p{0.8cm}|p{3.2cm}|>{\centering\arraybackslash}p{1.6cm}|p{7.0cm}|}
+\caption{Status of the approved objectives at the end of Phase I}\label{tab:objstatus}\\
+\hline
+\textbf{Obj.} & \textbf{Objective} & \textbf{Status} & \textbf{Phase-I work, and changes with reasons}\\
+\hline
+\endfirsthead
+\hline
+\textbf{Obj.} & \textbf{Objective} & \textbf{Status} & \textbf{Phase-I work, and changes with reasons}\\
+\hline
+\endhead
+\hline
+\endfoot
+1 & Failure model & Partly done & Eight failure modes (F1--F8) defined and mapped to safeguards. Modes for building concealment, cloud-gap evasion and sensor misregistration will be added when building detection and Landsat enter in Phase II.\\
+\hline
+2 & Lake register and sheet extraction with three gates & Largely done & Register and seed resolution done; HMDA register parsed; three gates implemented and tested; 30 sheets transcribed with the side-length checksum. The automatic PDF table reader is best-effort, so text recognition plus reading by eye was used. Second independent reading pending.\\
+\hline
+3 & Multi-year imagery pipeline, post-monsoon window, MNDWI with Otsu & Partly done & Sentinel-2 2019--2025 pipeline complete. \emph{Changed:} Google Earth Engine \cite{gorelick} was not used, because the account was not approved; imagery is read directly from public cloud-optimised archives, which runs on a laptop and keeps every result reproducible. Cloud masking uses the Sentinel-2 scene-classification layer. Landsat is planned from a public archive in Phase II.\\
+\hline
+4 & Co-registration and registration error per epoch & Not started & Needed only once multi-sensor (Landsat) imagery is added; planned with AROSICS \cite{scheffler} in Phase II.\\
+\hline
+5 & Two reconstruction methods and buffer & Done & Method A and Method B implemented; buffer by area class implemented.\\
+\hline
+6 & Validation against notified polygons; which method transfers & Pilot done & Both methods measured against HMDA's line (7 and 26 lakes). Finding: neither method reproduces the notified line, so neither is used to answer for un-notified lakes. A rate on a larger random, size-stratified sample is Phase-II work.\\
+\hline
+7 & Building detection and classification with provenance & Partly done & Footprints (OpenStreetMap placeholder) classified as inside, buffer or outside with distance and provenance. Segmentation network (e.g.\ U-Net \cite{unet}, initialised against an open building dataset \cite{sirko}) not started.\\
+\hline
+8 & First-appearance year with cloud-gap bound & Not started & Phase II.\\
+\hline
+9 & Evaluation, abstention threshold, location-first interface & Partly done & Location-first map application with the abstention rule implemented and tested. Evaluation against the failure model and the derived threshold (conformal prediction \cite{angelopoulos}) are Phase II.\\
+\hline
+10 & (Stretch) Enforcement comparison; second region & Not started & Second-region transfer by configuration is supported by design but not yet demonstrated.\\
+\hline
+\end{longtable}
+\endgroup
+
+\section{Expected Contributions}
+\begin{itemize}
+\item \textbf{Measured agreement between satellite data and the notified line}: to our knowledge, the first measurement in metres of how far satellite-observed water and a height-model level lie from HMDA's notified FTL lines. The pilot results are reported here; a rate on a random sample is an expected contribution of Phase II.
+\item \textbf{The notified sheets as checked data}: a method to digitise HMDA's scanned sheets using their own printed side lengths as a checksum, with sheets that fail referred back to HMDA rather than altered.
+\item \textbf{An abstention-aware public lookup}: a location-first service that answers from the notified line and withholds an answer when the GPS uncertainty spans the line or no line exists.
+\item \textbf{Reproducibility}: every output traceable to its satellite scenes, code commit and parameters, and every reported number generated from recorded files.
+\item \textbf{Extension of the base paper}: the base paper's water-frequency classes expressed as shares of the legally notified area for Hyderabad's lakes.
+\end{itemize}
+
+\section{Plan for Phase II}
+Phase II will follow the stages in Table~\ref{tab:plan}. First, every transcribed sheet will be read a second time by another team member, the dam-side rule will be frozen, and the sample will be enlarged and stratified by lake size so that a rate can be reported. Second, the water-frequency run will be completed for the sampled lakes and extended back in time with Landsat from a public archive, with the base paper's 12-observation rule. Third, the application will answer from HMDA's digitised line instead of the observed extent, and will also measure distance to the outer edge of the buffer. Fourth, buildings will be taken from an open building dataset and a segmentation model, classified by zone, and given a first-appearance year with its uncertainty. Finally, the system will be evaluated against failure modes F1--F8 with tabulated results, and the abstention threshold will be derived from that evaluation rather than asserted.
+
+\section{Future Enhancements}
+\begin{itemize}
+\item \textbf{Survey numbers from a GPS position}: tracing parcels on placed cadastral maps would let a location be related to HMDA's survey-number statements, since most citizens do not know their survey number.
+\item \textbf{Higher-resolution height data}: a finer, bare-earth height model could let the printed level be traced without spilling past the dam.
+\item \textbf{Telugu interface and voice}: plain-language answers in Telugu for wider public use.
+\item \textbf{Other regions}: applying the same pipeline to another city's lake register by configuration change.
+\end{itemize}
+These enhancements are not claimed as completed features.

@@ -1,0 +1,83 @@
+\chapter{Problem Analysis and Requirements}
+
+\section{Introduction}
+This chapter analyses how a citizen can find out today whether a location lies inside a lake's FTL or buffer, defines the problem the proposed system solves, and specifies its functional, non-functional, hardware and software requirements together with the quality and ethical considerations that constrain it.
+
+\section{Analysis of the Existing System}
+\textbf{HMDA lakes portal.} HMDA's portal \cite{hmdaportal} lists the register of 2,980 lakes with their notification dates and links to the scanned FTL sheet, cadastral map and, for some lakes, the survey-number statement. To use it, a citizen must know the district, mandal, village and lake name, open a scanned PDF, and compare printed coordinates with their own location by hand. Its advantage is that it is the official source; its limitations are that the documents are images rather than data, there is no search by location, and lakes with only a preliminary notification may still change.
+
+\textbf{Services built on the notified lines.} The state's enforcement agency and several commercial property services offer a check of a plot against lake boundaries. They read from the same notified lines, so they are silent where no line exists, they do not publish how accurate their traced lines are, and they give a verdict whatever the quality of the user's GPS fix.
+
+\textbf{Satellite studies.} Research such as the base paper \cite{shukla} maps where water is, but it does not produce the legal line, does not report error in metres, and is not available as a service.
+
+\textbf{Observed problems with the sheets.} Reading the published sheets showed that they need checking before use. One sheet prints its longitude as 72\textdegree\,E instead of 78\textdegree\,E on all 53 vertices, which places the lake 638\,km away; read as 78\textdegree, it passes every check. Most sheets tabulate the shore but draw the dam (bund) side as a curve without coordinates. Such problems are referred back to HMDA; the system does not correct the official record.
+
+\section{Proposed Problem Definition}
+Design a system that:
+\begin{itemize}
+\item takes as input HMDA's scanned FTL sheets, public Sentinel-2 imagery, a public height model and a query location with its reported accuracy;
+\item produces checked FTL coordinates, per-lake water maps and reconstructions, their measured agreement with the notified line, and a location answer of \emph{inside the line}, \emph{in the buffer}, \emph{outside} or \emph{cannot answer};
+\item serves citizens on phone and desktop, and project maintainers and reviewers who need to reproduce any result;
+\item is constrained to free data and a laptop, never presents a satellite line as the FTL, never makes a legal determination, and withholds an answer when the evidence does not support one.
+\end{itemize}
+
+\section{Functional Requirements}
+\begin{enumerate}[label=FR\arabic*.]
+\item The system shall load a lake register from a configuration file, recording for each lake its identifier, seed location, area class, buffer width and notification status.
+\item The system shall resolve each lake's seed polygon from OpenStreetMap, falling back to a labelled circle when no polygon is found.
+\item The system shall search the Sentinel-2 Level-2A archive for each year, select the clearest scene in the post-monsoon window (15 October to 31 December) with at most 15\,\% cloud over the lake window, and record every rejected scene and the reason.
+\item The system shall compute MNDWI, threshold it with Otsu's method inside a window around the lake with a floor of zero, and keep only water connected to the lake seed.
+\item The system shall combine the yearly water masks into the maximum observed extent and generate a buffer ring of 30\,m (lake $\ge$ 10\,ha) or 9\,m (otherwise).
+\item The system shall classify each building footprint near a lake as inside the extent, in the buffer or outside, with its distance to the line.
+\item The system shall read FTL vertex tables from scanned sheets and accept a table only if it passes three checks: geographic plausibility, polygon closure, and agreement with the printed perimeter.
+\item The system shall compare any reconstruction with a reference polygon and report IoU, area share, and the gap in metres along the reference line (median, 95th percentile, share within 30\,m).
+\item The system shall answer a location query with a verdict only if the reported accuracy radius is no larger than the distance to the line and no larger than 100\,m; otherwise it shall return \emph{Cannot answer} with the reason.
+\item The system shall provide a map application with a Home screen (use my location, enter coordinates, list of lakes), a Result screen and a Lake screen, on phone and desktop.
+\item The system shall stamp every output row with the run identifier, code commit, parameter hash and satellite scene identifiers.
+\item The system shall offer an offline mode that runs the same code on a synthetic lake, with every output stamped \emph{SYNTHETIC}.
+\end{enumerate}
+
+\section{Non-Functional Requirements}
+\begin{itemize}
+\item \textbf{Reliability:} an answer is withheld rather than guessed; the abstention check runs before any verdict is formed.
+\item \textbf{Reproducibility:} every tunable parameter lives in one configuration file and is hashed into the outputs; all numbers in the report and paper are generated by a script from recorded files.
+\item \textbf{Accuracy reporting:} agreement with the reference is reported in metres and area, never as a single unqualified ``accuracy''.
+\item \textbf{Performance:} one lake run (seven years of imagery) completes in about one to three minutes on a laptop by reading only the lake window from cloud-optimised files.
+\item \textbf{Usability:} the application has three simple screens, plain-language answers and touch targets of at least 44\,px, and works on a phone without sideways scrolling.
+\item \textbf{Maintainability:} adding a lake means adding a row to the register; fixing a wrongly placed lake means correcting its seed, not the code.
+\item \textbf{Testability:} every check and every control in the application is covered by an automated test.
+\item \textbf{Portability:} no paid account or API key is needed; the map library is served locally.
+\end{itemize}
+
+\section{Hardware and Software Requirements}
+\subsection*{Software requirements}
+\begin{itemize}
+\item \textbf{Language:} Python 3.10 or newer, with a virtual environment.
+\item \textbf{Geospatial libraries:} rasterio (windowed reads of cloud-optimised GeoTIFFs), shapely and geopandas (geometry), pyproj (projections and geodesic distance), scikit-image (Otsu threshold), numpy and pandas.
+\item \textbf{Data access:} pystac-client for the Earth Search STAC catalogue of Sentinel-2 Level-2A on AWS; requests for the OpenStreetMap Overpass API; pdfplumber for reading sheet PDFs.
+\item \textbf{Service and interface:} FastAPI and uvicorn for the lookup service; Leaflet 1.9.4 for the map application, served locally.
+\item \textbf{Optional storage:} PostgreSQL with PostGIS (schema and loader provided; not needed for the demonstration).
+\item \textbf{Testing and tools:} pytest, httpx, Playwright with Chromium for browser tests, matplotlib for figures, Git, and \LaTeX\ for documents.
+\end{itemize}
+\subsection*{Hardware requirements}
+\begin{itemize}
+\item \textbf{Development machine:} any commodity laptop with 8\,GB RAM and about 5\,GB of free disk space; development was done on a MacBook.
+\item \textbf{Network:} an internet connection for imagery and map tiles; an offline mode exists for demonstrations without one.
+\item \textbf{Client:} any phone or desktop browser; location features use the browser's geolocation.
+\item \textbf{Special hardware:} none. No GPU, cloud computing account or paid data is required in Phase I.
+\end{itemize}
+
+\section{Quality, Ethics, Sustainability, and Standards Considerations}
+\begin{itemize}
+\item \textbf{Legal status:} no output is a legal determination. The satellite line is labelled on every screen as the maximum post-monsoon water extent observed by Sentinel-2 since 2019, one witness to the FTL. HMDA's notified line is the official reference and is never revised by the system.
+\item \textbf{Privacy:} the system works on parcel geometry only and never joins a location to owner identity; HMDA's survey statements that include an ownership column are not stored.
+\item \textbf{Fairness of wording:} the system never calls a building illegal; it reports only the building's measured relationship to a named boundary, with that boundary's source and date.
+\item \textbf{Safety:} a confident wrong answer could affect a property decision, so the system abstains when the GPS uncertainty spans the line.
+\item \textbf{Research integrity:} lakes chosen by the team (the \emph{named} group) are kept apart from lakes drawn at random, and rates are reported from the random group only; rules for the reconstruction methods were fixed before results were seen.
+\item \textbf{Environment and sustainability:} the system supports lake protection; it uses free public data and runs on a laptop, reading only the small window of each image it needs.
+\item \textbf{Cost:} zero data and software cost; all components are open source or free public archives.
+\item \textbf{Standards:} WGS84 (EPSG:4326) and UTM zone 44N (EPSG:32644) coordinates, GeoJSON output, the STAC catalogue standard, and the W3C Geolocation API's 95\,\% accuracy radius. Compliance certification is not claimed.
+\end{itemize}
+
+\section{Summary}
+The existing services re-serve the notified lines without measuring their own error and without a rule for when not to answer; satellite studies map water but not the legal line. The requirements above define a system that digitises and checks the notified sheets, measures satellite reconstructions against them in metres, and answers location queries only when the evidence allows, with every result reproducible from its recorded provenance.

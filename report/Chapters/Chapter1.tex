@@ -1,0 +1,103 @@
+\chapter{Introduction}
+
+\section{Introduction}
+Hyderabad grew around a network of tanks that stored monsoon water and passed the surplus from one tank to the next. News reports of a National Remote Sensing Centre presentation put the loss of the city's lake area at about 61\,\% between 1979 and 2024 \cite{newsmeter,deccan}. Since 2024 the state's enforcement agency, HYDRAA, has removed structures found inside lake boundaries, which has made the question \emph{``is this land part of a lake?''} an everyday concern for residents and buyers of property.
+
+The legal answer rests on a lake's \emph{Full Tank Level} (FTL): the line the water reaches when the lake is full. Under G.O.Ms.No.168, construction is restricted inside this line and within a buffer around it, 30\,m wide for lakes of 10\,ha or more and 9\,m otherwise \cite{go168,hmdanotif}. The Hyderabad Metropolitan Development Authority (HMDA) publishes the FTL of each notified lake as a scanned survey sheet on its lakes portal \cite{hmdaportal}.
+
+This project builds a system around that line. It digitises HMDA's scanned sheets into coordinates, maps lake water from free satellite imagery, tests whether the FTL can be reconstructed from satellite data where no sheet exists, measures every reconstruction against HMDA's line in metres, and offers citizens a map application that answers from the notified line and withholds an answer whenever the evidence is not strong enough. HMDA's notified line is treated throughout as the official reference; the system never revises it.
+
+\section{Background of the Project}
+\textbf{The notified line.} HMDA's register lists 2,980 lakes. Each has a preliminary notification; 1,352 also have a final one, and the remaining 1,628 have only the preliminary \cite{hmdaportal}. For each lake the portal offers up to three scanned documents: the FTL sheet, with a vertex table of latitude, longitude and distance from the previous vertex and a \emph{Lake details} box giving the FTL level, area, perimeter and dam (bund) length; a cadastral map, which draws the FTL line over the village survey map; and, for finally notified lakes, a statement of the survey numbers that fall inside the FTL and buffer. These are images, not data. A citizen must already know the lake's name and village to find them, and nothing on the portal answers the question for a given location.
+
+\textbf{Satellite water mapping.} Open water absorbs strongly in the short-wave infrared, so it can be separated from land with simple spectral indices such as NDWI \cite{mcfeeters} and MNDWI \cite{xu}. Our base paper, Shukla et al.\ \cite{shukla}, used the Landsat archive on Google Earth Engine to map Bengaluru's surface water from 1992 to 2020 with the annual water-frequency method of Zou et al.\ \cite{zou}, and reported a 64\,\% fall in maximum water extent. Sentinel-2 \cite{drusch} now provides free 10--20\,m imagery every few days, and the Copernicus GLO-30 height model \cite{guth} is freely available. It is therefore tempting to draw the FTL from satellite data wherever HMDA has not.
+
+\textbf{The missing number.} No published system, whether government, commercial or academic, reports how far a satellite-derived lake line lies from the notified one. Without that number, a tool that draws a line cannot say how much its answer can be trusted. This project was set up to measure it.
+
+\section{Problem Statement}
+The problem has two parts.
+\begin{enumerate}
+\item \textbf{Coverage and access gap.} The notified FTL exists only as scanned images on HMDA's portal, 1,628 of 2,980 lakes have only a preliminary notification, and there is no way to ask, from a location, where that location stands relative to a lake's FTL and buffer.
+\item \textbf{Accuracy gap.} Satellite methods describe where water \emph{is}, not where the legal line \emph{lies}. No published work measures how closely satellite-observed water, or a height model, reproduces the notified line in Hyderabad, so a tool built on such methods cannot state its own error and may answer when it should not.
+\end{enumerate}
+The project must therefore turn the notified sheets into checked data, measure satellite-derived reconstructions against them, and deliver a public answer that is withheld whenever the line is missing or the user's position is too uncertain.
+
+\section{Aim and Objectives}
+The aim of the project is to design and implement a reproducible system that reconstructs lake boundaries from free satellite data, measures those reconstructions against HMDA's notified FTL in metres, and offers an uncertainty-aware lake-boundary lookup that abstains when it cannot answer reliably. The objectives, as approved in the project abstract, are:
+\begin{enumerate}
+\item To define a failure model listing every condition under which an automated lake-boundary answer can be wrong, and to use it as the specification against which the system is evaluated.
+\item To build a machine-readable lake register for the Hyderabad metropolitan region (identifier, centroid, area class, statutory buffer under G.O.Ms.No.168, notification status), and to extract the FTL vertex tables from HMDA's scanned sheets behind three validity checks: geographic plausibility, polygon closure, and agreement with the printed perimeter.
+\item To implement a multi-year imagery pipeline with a post-monsoon window, cloud masking, and MNDWI with a per-lake Otsu threshold.
+\item To control and report the geometric registration error of each image epoch.
+\item To reconstruct the FTL by two independent methods, the maximum post-monsoon observed water extent and the printed FTL level traced on a digital elevation model, and to generate the statutory buffer by area class.
+\item To validate both reconstructions against HMDA's notified FTL polygons in metres and area, and to establish which method, if either, transfers to lakes without a notified line.
+\item To detect built structures near each boundary and classify each as inside the line, inside the buffer or outside, storing each result with its imagery, code version and parameters.
+\item To attribute a first-appearance year to structures inside the line or buffer, with the cloud-gap width as an explicit bound on the date.
+\item To evaluate the system against the failure model, derive a confidence threshold below which the system must abstain, and implement a location-first interface that withholds an answer when the reported GPS accuracy exceeds the distance to the boundary.
+\item (Stretch) To carry out an aggregate-level comparison with published enforcement activity, and to show that the pipeline transfers to a second region by configuration alone.
+\end{enumerate}
+Chapter~\ref{ch:conclusion} gives the status of each objective at the end of Phase I, including the objectives whose method was changed and why.
+
+\section{Scope of the Project}
+\textbf{Included.} Lakes in the HMDA region around Hyderabad, Telangana; HMDA's published FTL sheets and cadastral maps as the reference; Sentinel-2 Level-2A imagery from 2019 and the Copernicus GLO-30 height model; building footprints from OpenStreetMap as a placeholder source; a FastAPI lookup service and a Leaflet map application for phone and desktop; and a provenance record (run identifier, code commit, parameter hash and scene identifiers) on every output.
+
+\textbf{Excluded.} The system makes no legal determination. Its satellite line is the \emph{maximum post-monsoon water extent observed by Sentinel-2 since 2019}: one witness to the FTL, never ``the FTL''. Outputs are a shortlist for human inspection. The system works on parcel geometry only and never joins a location to owner identity, and it never states that a building is illegal, only its measured geometric relationship to a named boundary with that boundary's source and date. It does not revise or correct HMDA's notified lines: a sheet that fails the consistency checks is referred back to HMDA.
+
+\textbf{Assumptions.} HMDA's notified line is correct as published. A phone reports a 95\,\% horizontal accuracy radius. Public imagery and the height model are used as published.
+
+\section{Motivation}
+Residents, buyers and local officials in Hyderabad need to know whether a piece of land lies inside a lake's FTL or buffer. Today this requires the lake's name and village, a scanned PDF, and the skill to read coordinates off it. Satellite tools appear to offer a shortcut, but an answer from a line of unknown accuracy can be confidently wrong, and the buffer is only 9 to 30\,m wide, comparable to smartphone GPS error in a city \cite{merry}. A system that measures its own error, follows the official line, and says \emph{``cannot answer''} when the evidence is weak is more useful to the public than one that always gives a verdict. The project is also a technical exercise in remote sensing, geometry, data quality and web engineering, carried out reproducibly on a laptop with free data.
+
+\clearpage
+\section{PO Mapping}
+The following table reproduces the official Program Outcomes (POs). The official outcome statements are retained; the relevance column is specific to this project.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{|>{\centering\arraybackslash}p{0.9cm}|p{7.0cm}|p{4.1cm}|}
+\caption{Program Outcomes (POs) and Project Mapping}\label{tab:po}\\
+\hline
+\textbf{PO} & \textbf{Official Program Outcome} & \textbf{Project Relevance / Evidence}\\
+\hline
+\endfirsthead
+\hline
+\textbf{PO} & \textbf{Official Program Outcome} & \textbf{Project Relevance / Evidence}\\
+\hline
+\endhead
+\hline
+\endfoot
+PO1 & \textbf{Engineering Knowledge:} Apply knowledge of mathematics, natural science, computing, engineering fundamentals and an engineering specialization as specified in WK1 to WK4 respectively to develop to the solution of complex engineering problems. & Applies spectral indices, histogram thresholding, geodesic distance, map projections, polygon geometry and a least-squares similarity transform.\\
+\hline
+PO2 & \textbf{Problem Analysis:} Identify, formulate, review research literature and analyze complex engineering problems reaching substantiated conclusions with consideration for sustainable development. (WK1 to WK4) & Reviews water-mapping literature and the base paper; identifies the coverage and accuracy gaps; formulates an eight-mode failure model.\\
+\hline
+PO3 & \textbf{Design/Development of Solutions:} Design creative solutions for complex engineering problems and design/develop systems/components/processes to meet identified needs with consideration for the public health and safety, whole-life cost, net zero carbon, culture, society and environment as required. (WK5) & Designs a digitisation pipeline with a checksum, two reconstruction methods, an abstention rule and a public map application.\\
+\hline
+PO4 & \textbf{Conduct Investigations of Complex Problems:} Conduct investigations of complex engineering problems using research-based knowledge including design of experiments, modelling, analysis \& interpretation of data to provide valid conclusions. (WK8). & Measures both reconstructions against 30 HMDA sheets with rules fixed in advance; reports gaps in metres, IoU and area shares.\\
+\hline
+PO5 & \textbf{Engineering Tool Usage:} Create, select and apply appropriate techniques, resources and modern engineering \& IT tools, including prediction and modelling recognizing their limitations to solve complex engineering problems. (WK2 and WK6) & Uses Python (rasterio, shapely, pyproj, scikit-image, pystac-client), FastAPI, Leaflet, pytest and Playwright; states the limits of 20\,m imagery and a 30\,m height model.\\
+\hline
+PO6 & \textbf{The Engineer and The World:} Analyze and evaluate societal and environmental aspects while solving complex engineering problems for its impact on sustainability with reference to economy, health, safety, legal framework, culture and environment. (WK1, WK5, and WK7). & Addresses lake protection, flood risk and the legal framework of G.O.Ms.No.168; avoids answers that could mislead property decisions.\\
+\hline
+PO7 & \textbf{Ethics:} Apply ethical principles and commit to professional ethics, human values, diversity and inclusion; adhere to national \& international laws. (WK9) & No owner identity is stored; no building is called illegal; outputs are labelled indicative; HMDA's notified line is followed as published.\\
+\hline
+PO8 & \textbf{Individual and Collaborative Team work:} Function effectively as an individual, and as a member or leader in diverse/multi-disciplinary teams. & Three-member team under the project guide, sharing data collection, sheet reading, implementation, testing and documentation.\\
+\hline
+PO9 & \textbf{Communication:} Communicate effectively and inclusively within the engineering community and society at large, such as being able to comprehend and write effective reports and design documentation, make effective presentations considering cultural, language, and learning differences. & Communicates through this report, an IEEE-format research paper, review presentations and a plain-language map application.\\
+\hline
+PO10 & \textbf{Project Management and Finance:} Apply knowledge and understanding of engineering management principles and economic decision-making and apply these to one's own work, as a member and leader in a team, and to manage projects and in multidisciplinary environments. & Plans work in reviewed increments; uses only free data and open-source tools, so no paid computing or data is required.\\
+\hline
+PO11 & \textbf{Life-Long Learning:} Recognize the need for, and have the preparation and ability for i) independent and life-long learning ii) adaptability to new and emerging technologies and iii) critical thinking in the broadest context of technological change. (WK8) & Involves learning remote sensing, cloud-native geospatial data access, georeferencing and evaluation methods outside the regular curriculum.\\
+\hline
+\end{longtable}
+\endgroup
+
+\section{PSO Mapping}
+The Program Specific Outcomes in the supplied template are those of the Artificial Intelligence and Machine Learning programme. This project belongs to Computer Science and Engineering. Its Phase-I work uses image processing and statistical thresholding (Otsu's method) rather than a trained machine-learning model, so no AI/ML contribution is claimed for Phase I. The building-detection network planned for Phase II (Objective 7) would be the project's first machine-learning component.
+
+\section{SDG Mapping}
+The project relates primarily to \textbf{SDG 6} (Clean Water and Sanitation), Target 6.6, protecting and restoring water-related ecosystems including lakes, by making the notified lake boundaries usable as data and by measuring what free satellite records can and cannot show about them. It also relates to \textbf{SDG 11} (Sustainable Cities and Communities), through urban planning and reduced exposure to flooding, since Hyderabad's tanks regulate urban floods \cite{bhatt,rangari}. These are project-level associations; the system does not itself protect any lake or make any legal finding.
+
+\section{Organization of the Report}
+Chapter~1 introduces the background, problem statement, aim, objectives, scope, motivation and outcome mappings. Chapter~2 reviews water indices, water-frequency mapping, the base paper, studies of Hyderabad's lakes and comparisons of satellite and legal boundaries. Chapter~3 analyses the existing services and specifies the functional, non-functional, hardware and software requirements. Chapter~4 presents the architecture, modules, algorithms, workflow, the results obtained in Phase I and the work plan. Chapter~5 summarises the Phase-I work, the status of each objective, the expected contributions and the Phase-II plan.
