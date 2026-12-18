@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import subprocess
 import uuid
 from dataclasses import dataclass, asdict
@@ -28,7 +29,8 @@ def _git_commit(repo_root: Path) -> str:
             return out.stdout.strip() + ("-dirty" if dirty else "")
     except Exception:
         pass
-    return "nogit"
+    sha = os.environ.get("VERCEL_GIT_COMMIT_SHA", "")   # hosted build: no .git, Vercel names the commit
+    return sha[:10] if sha else "nogit"
 
 
 def _hash_files(paths: list[Path]) -> str:
