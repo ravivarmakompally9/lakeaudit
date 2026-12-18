@@ -38,7 +38,7 @@ Table~\ref{tab:objstatus} gives the status of each approved objective at the end
 \hline
 2 & Lake register and sheet extraction with three gates & Largely done & Register and seed resolution done; HMDA register parsed; three gates implemented and tested; 30 sheets transcribed with the side-length checksum. The automatic PDF table reader is best-effort, so text recognition plus reading by eye was used. Second independent reading pending.\\
 \hline
-3 & Multi-year imagery pipeline, post-monsoon window, MNDWI with Otsu & Partly done & Sentinel-2 2019--2025 pipeline complete. \emph{Changed:} Google Earth Engine \cite{gorelick} was not used, because the account was not approved; imagery is read directly from public cloud-optimised archives, which runs on a laptop and keeps every result reproducible. Cloud masking uses the Sentinel-2 scene-classification layer. Landsat is planned from a public archive in Phase II.\\
+3 & Multi-year imagery pipeline, post-monsoon window, MNDWI with Otsu & Partly done & Sentinel-2 2019--2025 post-monsoon pipeline complete. The water-frequency module is written, but its full run was stopped because it is too slow on a laptop; its results are pending. \emph{Changed:} Google Earth Engine \cite{gorelick} was not used, because an account was not available (application pending); imagery is read directly from public cloud-optimised archives, which runs on a laptop and keeps every result reproducible. Cloud masking uses the Sentinel-2 scene-classification layer. Landsat is planned from a public archive in Phase II.\\
 \hline
 4 & Co-registration and registration error per epoch & Not started & Needed only once multi-sensor (Landsat) imagery is added; planned with AROSICS \cite{scheffler} in Phase II.\\
 \hline

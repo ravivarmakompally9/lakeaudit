@@ -31,7 +31,7 @@ F1 & No notified line & No line is drawn from satellite data for a public answer
 F2 & Vertex misread from the scan & Printed side lengths as checksum; second reading by a team member & Transcription\\
 F3 & Sheet internally inconsistent & Region, closure and perimeter checks; refer to HMDA & Consistency checks\\
 F4 & Lake not full when observed & Water reported as a share of the notified area, never as the line & Method A\\
-F5 & Clouds hide the lake & Lake-window cloud test per scene; pixel mask and 12-observation rule in the frequency module & Method A\\
+F5 & Clouds hide the lake & Lake-window cloud test per scene; pixel mask and 12-observation rule in the frequency module (Phase II) & Method A\\
 F6 & Height model too coarse & Spill test at a fixed window; rules fixed in advance & Method B\\
 F7 & GPS uncertainty spans the line & Answer only if $r \le d(p)$ and $r \le 100$\,m & Lookup\\
 F8 & Answer read as a legal determination & Every screen states the answer is indicative and names its source & Application\\
@@ -92,7 +92,7 @@ Renders each HMDA FTL sheet, crops and enlarges the vertex table, reads it with 
 Searches the Earth Search STAC catalogue for Sentinel-2 Level-2A scenes over each lake, filters to the post-monsoon window (15 October to 31 December) and to scenes with at most 20\,\% scene cloud, and reads only the lake window from cloud-optimised GeoTIFFs onto a 20\,m UTM grid. A scene is rejected if more than 15\,\% of the lake window is cloud, cloud shadow or cirrus in the scene-classification layer. Every rejected scene is recorded with its reason.
 
 \subsection{Water Mapping and Frequency Module}
-Computes MNDWI for each accepted scene, thresholds it with Otsu's method inside the lake window, keeps the water connected to the lake seed, and converts the mask to a polygon. For the base paper's frequency analysis, the same index is applied to every clear observation of a year to compute the annual water frequency of each pixel and its classes.
+Computes MNDWI for each accepted scene, thresholds it with Otsu's method inside the lake window, keeps the water connected to the lake seed, and converts the mask to a polygon. For the base paper's frequency analysis, the same index is applied to every clear observation of a year to compute the annual water frequency of each pixel and its classes. This part is implemented, but its full run reads every clear observation of every year for every lake, which is slow on a laptop; it was stopped, and its results will be reported in Phase II.
 
 \subsection{Boundary Reconstruction Module}
 \emph{Method A} combines the yearly water polygons into the maximum observed extent and generates the buffer ring by area class. \emph{Method B} fills the height model from the lowest cell inside HMDA's line up to the sheet's printed FTL level, within a window 1\,km beyond the line.
@@ -201,7 +201,7 @@ otherwise it returns \emph{Cannot answer} with the reason. A smartphone's report
 \end{figure}
 
 \section{Results Obtained in Phase I}\label{sec:results}
-This section reports results already obtained. The study sample is 30 FTL sheets fetched from HMDA's portal on 3 December 2026: nine lakes from the project's lake list (the \emph{named} group) and 21 drawn at random with a fixed seed from the register (14 finally notified and 7 preliminary only). Rates are reported for the random group only; the named lakes illustrate patterns. Figure~\ref{fig:loc} shows their locations and Figure~\ref{fig:sheet} an example sheet.
+This section reports results already obtained. No water-frequency results are reported yet: that run is pending (Section~\ref{sec:algos}). The study sample is 30 FTL sheets fetched from HMDA's portal on 3 December 2026: nine lakes from the project's lake list (the \emph{named} group) and 21 drawn at random with a fixed seed from the register (14 finally notified and 7 preliminary only). Rates are reported for the random group only; the named lakes illustrate patterns. Figure~\ref{fig:loc} shows their locations and Figure~\ref{fig:sheet} an example sheet.
 
 \begin{figure}[H]
 \centering
