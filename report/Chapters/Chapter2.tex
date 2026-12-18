@@ -1,29 +1,19 @@
 \chapter{Literature Survey}
 
 \section{Introduction}
-This chapter reviews the work the project builds on: spectral indices and thresholds for mapping open water, multi-year water-frequency mapping, the base paper, studies of Hyderabad's lakes, and work that compares satellite outlines with legal boundaries or digitises scanned maps. It ends with a comparison of the closest studies and the gap this project addresses.
+This chapter reviews spectral indices and thresholds for mapping open water, water-frequency mapping and the base paper, studies of Hyderabad's lakes, and work that compares satellite outlines with legal boundaries.
 
 \section{Water Indices and Thresholds}
-McFeeters \cite{mcfeeters} introduced the Normalised Difference Water Index (NDWI), which contrasts green and near-infrared reflectance: water reflects green light and absorbs near-infrared. In cities NDWI confuses water with built-up surfaces, which also have low near-infrared reflectance. Xu \cite{xu} replaced near-infrared with short-wave infrared (SWIR) in the Modified NDWI (MNDWI), which suppresses built-up noise because concrete and roofs reflect strongly in SWIR while water does not. Feyisa et al.\ \cite{feyisa} designed the Automated Water Extraction Index (AWEI) for scenes with shadow and dark urban surfaces, using a weighted combination of five bands.
+McFeeters \cite{mcfeeters} introduced the Normalised Difference Water Index (NDWI), which contrasts green and near-infrared reflectance. In cities NDWI confuses water with built-up surfaces, so Xu \cite{xu} replaced near-infrared with short-wave infrared in the Modified NDWI (MNDWI), which suppresses built-up noise. Feyisa et al.\ \cite{feyisa} designed the Automated Water Extraction Index for scenes with shadow and dark urban surfaces. Otsu's method \cite{otsu} chooses the threshold that best separates a bimodal histogram; it fails when water is a tiny share of a scene, which is the normal case for one urban lake, so this project applies it inside a window around each lake.
 
-An index needs a threshold. A fixed value such as zero works for clear lakes but shifts with turbidity, floating plants and the mix of land cover. Otsu's method \cite{otsu} chooses the threshold that best separates a bimodal histogram into two classes, and is commonly applied per scene. It fails when one class is very small, for example when water occupies less than about one percent of a satellite tile, which is the normal case for a single urban lake. This project therefore applies Otsu's method inside a window around each lake (Section~\ref{sec:algos}).
+\section{Water Frequency and the Base Paper}
+Pekel et al.\ \cite{pekel} classified three decades of Landsat into permanent and seasonal water. Zou et al.\ \cite{zou} defined annual water frequency, the share of clear observations in which a pixel is water, with maximum, year-long and seasonal classes. Our base paper, Shukla et al.\ \cite{shukla}, applied this method to Bengaluru for 1992--2020 using Landsat on Google Earth Engine, marked years with fewer than 12 good images as low-confidence, related the decline of water to rainfall and urbanisation, and reported a 64\,\% fall in maximum water extent. It describes where water \emph{is}, per pixel, for one city; it does not use the legal lake boundary or report error in metres. Sentinel-2 \cite{drusch} now provides free 10--20\,m imagery every five days, and Copernicus GLO-30 \cite{guth} is among the most accurate free height models.
 
-\section{Water-Frequency Mapping}
-Pekel et al.\ \cite{pekel} classified three decades of Landsat imagery into permanent and seasonal surface water at global scale. Zou et al.\ \cite{zou} defined the \emph{annual water frequency} of a pixel as the share of its clear observations in a year in which it is classified as water, and derived three classes from it: the maximum water body ($F \ge 0.25$), the year-long water body ($F \ge 0.75$) and the seasonal water body ($0.25 \le F < 0.75$). Sentinel-2 \cite{drusch} now provides free 10--20\,m imagery every five days, which gives many more observations per year than Landsat.
-
-\section{The Base Paper}
-Shukla, Rajasekaran and Ramsankaran \cite{shukla} assessed the surface-water resilience of Bengaluru from 1992 to 2020. They processed Landsat 5, 7 and 8 imagery at 30\,m on Google Earth Engine, classified water with AWEI, and applied the annual water-frequency method of Zou et al.\ to produce maximum, year-long and seasonal water bodies and the annual average water area. A year with fewer than 12 good images was marked low-confidence. They related the decline of water bodies to rainfall and to the conversion of water pixels to built-up land, and reported a 64\,\% fall in maximum water extent over the period.
-
-The base paper describes where water \emph{is}, at pixel level, for one city. It does not use the legal lake boundary, reports accuracy per pixel rather than in metres along a boundary, does not answer questions about individual locations, and does not provide a way to reproduce a given result from its code and parameters. This project adopts its frequency framework for Hyderabad and extends it in one direction: measuring satellite-derived lake extents against the legally notified line.
-
-\section{Studies of Hyderabad's Lakes}
-Satellite and elevation data have been used to analyse Hyderabad's 2016 and 2020 urban floods \cite{bhatt,rangari}. Lake studies have focused on water quality \cite{yeshaswini,wagh} and on governance and the social history of the lakes \cite{vidyapogu}. The closest prior work is a conference abstract by Singh and Sinha \cite{singh}, which used FTL boundaries as a fixed baseline to score the degradation of about 2,800 lakes in and around Hyderabad; it did not test how well satellite water reproduces those boundaries. In Bengaluru, Kulranjan and Srinivasan \cite{kulranjan} modelled a 44-lake cascade from satellite-observed areas.
-
-\section{Satellite Versus Legal Boundaries and Map Digitisation}
-Kuikel et al.\ \cite{kuikel} compared Sentinel-2 lake outlines with cadastral maps in Pokhara, Nepal, and found the satellite outlines smaller, reporting the difference in area. A limited search (Crossref, OpenAlex and web search, December 2026) found no study that measures how closely satellite-observed water reproduces notified FTL lines in Hyderabad. Digitising the notified sheets draws on work on vectorising scanned cadastral maps \cite{petitpierre}. Elevation models offer another route to a level line: Copernicus GLO-30 has been found among the most accurate free global height models \cite{guth,cophandbook}, but its 30\,m cells are coarse relative to small lakes and their dams.
+\section{Hyderabad's Lakes and Legal Boundaries}
+Satellite and elevation data have been used to analyse Hyderabad's 2016 and 2020 floods \cite{bhatt,rangari}. The closest prior work, Singh and Sinha \cite{singh}, used FTL boundaries as a fixed baseline to score the degradation of about 2,800 lakes, without testing how well satellite water reproduces them. Kuikel et al.\ \cite{kuikel} compared Sentinel-2 lake outlines with cadastral maps in Pokhara, Nepal, and found the satellite outlines smaller, reporting area only. A search of Crossref, OpenAlex and the web (December 2026) found no study measuring how closely satellite water reproduces notified FTL lines in Hyderabad.
 
 \section{Comparative Analysis of Existing Studies}
-Table~\ref{tab:position} compares the closest studies with this project along the axes that matter for the problem.
+Table~\ref{tab:position} compares the closest studies with this project.
 
 \begin{table}[H]
 \caption{Comparison of the closest studies with this project}
@@ -35,30 +25,18 @@ Table~\ref{tab:position} compares the closest studies with this project along th
 \toprule
 Axis & This project & Shukla et al.\ \cite{shukla} (base) & Singh \& Sinha \cite{singh} & Kuikel et al.\ \cite{kuikel}\\
 \midrule
-Region & Hyderabad (HMDA area) & Bengaluru & Hyderabad & Pokhara, Nepal\\
-Imagery & Sentinel-2, Copernicus GLO-30 & Landsat 5/7/8 (GEE) & Sentinel-2 & Sentinel-2\\
-Water-frequency classes & Yes (MWb, YLWb, SWb) & Yes & No & No\\
+Region & Hyderabad & Bengaluru & Hyderabad & Pokhara, Nepal\\
+Imagery & Sentinel-2, GLO-30 & Landsat (GEE) & Sentinel-2 & Sentinel-2\\
 Official boundary & Notified FTL, as reference & None & FTL, as baseline & Cadastral map\\
-Agreement with official line & Measured in metres and area & Not measured & Not measured & Area only\\
+Agreement with official line & Metres and area & Not measured & Not measured & Area only\\
 Official sheets digitised & Yes, with checksum & No & Not stated & No\\
-Height-model reconstruction & Yes, 26 lakes & No & No & No\\
 Public lookup with abstention & Yes & No & No & No\\
-Provenance per output & Run, commit, parameters & No & No & No\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\section{Limitations of Existing Approaches}
-\begin{itemize}
-\item \textbf{No legal boundary.} Water-mapping studies, including the base paper, describe observed water and do not relate it to the notified FTL.
-\item \textbf{No error in metres.} Accuracy is reported per pixel (overall accuracy, kappa), which does not say how far a boundary is from the legal line, the quantity that matters when a buffer is 9--30\,m wide.
-\item \textbf{The notified line is not data.} The official FTL is available only as scanned sheets; existing services re-serve the same notified lines and are silent on lakes without one.
-\item \textbf{No abstention.} Existing location checks give a verdict regardless of the user's GPS accuracy.
-\item \textbf{Not reproducible.} Published outputs are not stamped with the images, code version and parameters that produced them, so a given answer cannot be re-checked.
-\end{itemize}
-
 \section{Research Gap Identification}
-No reviewed study (i) turns HMDA's scanned FTL sheets into checked coordinates, (ii) measures how far satellite-derived water or a height-model level lies from the notified FTL in metres, or (iii) offers a location-based answer that is withheld when the position is less certain than the distance to the line. This project addresses all three. Its contribution is not a new water index or a new detector; it is the measurement of how far free satellite data agrees with the notified line, and a lookup designed around that measurement.
+No reviewed study (i) turns HMDA's scanned FTL sheets into checked coordinates, (ii) measures how far satellite-derived water or a height-model level lies from the notified FTL in metres, or (iii) offers a location answer that is withheld when the position is less certain than the distance to the line. The contribution is not a new water index or detector, but this measurement and a lookup designed around it.
 
 \section{Summary}
-MNDWI with a locally applied Otsu threshold is a suitable way to map urban lake water, and the base paper's water-frequency framework gives a standard way to describe how much of a lake holds water and for how long. What is missing is any measurement against the legal line, any way to use the scanned notified sheets as data, and any rule for when an answer should not be given. The next chapter turns these observations into requirements.
+MNDWI with a locally applied Otsu threshold suits urban lakes, and the base paper's frequency framework describes how much of a lake holds water. What is missing is any measurement against the legal line and any rule for when an answer should not be given; the next chapter turns this into requirements.

@@ -4,43 +4,39 @@
   every node/.append style={font={\linespread{1}\scriptsize}},
   box/.style={draw, rounded corners=2pt, align=left, font={\linespread{1}\fontsize{7}{8.5}\selectfont}, inner sep=3pt, fill=white},
   arr/.style={-{Latex[length=1.6mm]}, thick},
-  dec/.style={draw, diamond, aspect=2.6, align=center, font={\linespread{1}\scriptsize}, inner sep=1pt, fill=white},
-  stp/.style={draw, rounded corners=2pt, align=center, font={\linespread{1}\scriptsize}, inner sep=3pt, text width=3.3cm, fill=white},
 }
 
 \section{Introduction}
-This chapter describes the proposed system: its actors and failure modes, its architecture, the modules that make it up, the algorithms each uses, and the end-to-end workflow. Because a working prototype was built and evaluated in Phase I, the chapter also reports the results obtained so far (Section~\ref{sec:results}), keeping them separate from the outcomes expected in Phase II, and closes with the work plan.
+The proposed methodology treats HMDA's notified FTL line as the reference. HMDA's scanned sheets are digitised and checked; lake water is mapped from Sentinel-2; the FTL is reconstructed by two independent methods; both are measured against HMDA's line in metres; and a lookup service answers citizens only when the evidence allows.
 
 \section{Overview of the Proposed System}
-\textbf{Actors.} A \emph{citizen} asks, from a phone or desktop, where a point stands relative to a lake. \emph{HMDA} is the authority whose notified line is the reference; the system never revises it. \emph{Public archives} supply satellite imagery, a height model and map data. A \emph{maintainer} runs the pipeline; every result carries the run identifier, code commit and parameter hash that produced it.
+The inputs are HMDA's scanned FTL sheets and cadastral maps, Sentinel-2 Level-2A imagery (2019--2025), the Copernicus GLO-30 height model, OpenStreetMap lake outlines and building footprints, and a query location with its accuracy radius. The outputs are checked FTL coordinates, per-lake water maps by year, the maximum observed extent with its buffer ring, buildings classified by zone, the measured agreement of each reconstruction with HMDA's line, and a location answer or a reasoned refusal. Every output row carries its run identifier, code commit, parameter hash and satellite scene identifiers.
 
-\textbf{Inputs and outputs.} The inputs are HMDA's scanned FTL sheets and cadastral maps, Sentinel-2 Level-2A imagery (2019--2025), the Copernicus GLO-30 height model, OpenStreetMap lake outlines and building footprints, and a query location with its accuracy radius. The outputs are checked FTL coordinates; per-lake water maps by year; the maximum observed extent and its buffer ring; buildings classified by zone; the measured agreement of each reconstruction with HMDA's line; and a location answer or a reasoned refusal, shown in a map application.
-
-\textbf{Failure model (Objective 1).} The system is designed against eight ways an answer could be wrong: \textbf{F1}, no notified line exists; \textbf{F2}, a vertex is misread from the scan; \textbf{F3}, a sheet is internally inconsistent; \textbf{F4}, the lake is not full when observed, so water understates the lake; \textbf{F5}, clouds hide the lake; \textbf{F6}, the height model is too coarse to resolve the dam; \textbf{F7}, the GPS uncertainty spans the line; \textbf{F8}, an indicative answer is mistaken for a legal determination. Table~\ref{tab:reliab} maps each to its safeguard.
+The system is designed against eight failure modes (Objective 1), listed in Table~\ref{tab:reliab} with their safeguards.
 
 \begin{table}[H]
 \caption{Failure modes and safeguards}
 \label{tab:reliab}
 \centering
 \footnotesize
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.6cm}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{2.6cm}}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.6cm}>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{7.6cm}}
 \toprule
- & Failure mode & Safeguard in the system & Evaluated in\\
+ & Failure mode & Safeguard in the system\\
 \midrule
-F1 & No notified line & No line is drawn from satellite data for a public answer; the answer is withheld & Methods A and B\\
-F2 & Vertex misread from the scan & Printed side lengths as checksum; second reading by a team member & Transcription\\
-F3 & Sheet internally inconsistent & Region, closure and perimeter checks; refer to HMDA & Consistency checks\\
-F4 & Lake not full when observed & Water reported as a share of the notified area, never as the line & Method A\\
-F5 & Clouds hide the lake & Lake-window cloud test per scene; pixel mask and 12-observation rule in the frequency module (Phase II) & Method A\\
-F6 & Height model too coarse & Spill test at a fixed window; rules fixed in advance & Method B\\
-F7 & GPS uncertainty spans the line & Answer only if $r \le d(p)$ and $r \le 100$\,m & Lookup\\
-F8 & Answer read as a legal determination & Every screen states the answer is indicative and names its source & Application\\
+F1 & No notified line & No satellite line is used for a public answer; the answer is withheld\\
+F2 & Vertex misread from the scan & Printed side lengths as checksum; second reading by a team member\\
+F3 & Sheet internally inconsistent & Region, closure and perimeter checks; sheet referred to HMDA\\
+F4 & Lake not full when observed & Water reported as a share of the notified area, never as the line\\
+F5 & Clouds hide the lake & Lake-window cloud test per scene; every rejected scene recorded\\
+F6 & Height model too coarse & Spill test at a fixed window; rules fixed in advance\\
+F7 & GPS uncertainty spans the line & Answer only if $r \le d(p)$ and $r \le 100$\,m\\
+F8 & Answer read as a legal determination & Every screen states the answer is indicative and names its source\\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \section{Proposed System Architecture}
-Figure~\ref{fig:pipeline} shows the architecture as a methodology chart. HMDA's records are digitised and checked; the water-frequency module and the two reconstruction methods run in parallel; all are measured against HMDA's line in the same way; and the lookup service answers citizens through the map application.
+Figure~\ref{fig:pipeline} presents the architecture. HMDA's records are digitised and checked; the water module and the two reconstruction methods run in parallel; all are measured against HMDA's line in the same way; and the lookup service answers citizens through the map application. The software is a Python package with one command-line entry point (\texttt{python -m lakeaudit}) and two configuration files, the lake register and the thresholds, which are hashed into every output.
 
 \begin{figure}[H]
 \centering
@@ -51,10 +47,10 @@ Figure~\ref{fig:pipeline} shows the architecture as a methodology chart. HMDA's 
 \def\ya{0}\def\yb{-2.15}\def\yc{-4.3}
 \foreach \x/\t in {\xa/Inputs,\xb/Processing modules,\xc/Evaluation,\xd/Use}{\node[font=\scriptsize\itshape, anchor=west] at (\x,0.4) {\t};}
 \node[col, text width=3.1cm] (hmda) at (\xa,\ya) {\textbf{HMDA lakes portal}\\FTL sheets, cadastral\\maps, survey-number\\statements (scanned)};
-\node[col, text width=3.1cm] (s2) at (\xa,\yb) {\textbf{Sentinel-2 L2A}\\all clear observations\\per year, 2019--2025};
+\node[col, text width=3.1cm] (s2) at (\xa,\yb) {\textbf{Sentinel-2 L2A}\\post-monsoon scenes\\per year, 2019--2025};
 \node[col, text width=3.1cm] (dem) at (\xa,\yc) {\textbf{Copernicus GLO-30}\\30\,m height model};
 \node[col, text width=4.85cm] (dig) at (\xb,\ya) {\textbf{Sheet digitisation}\\text recognition + reading by eye\\side-length checksum ($\le$\,0.35\,m)\\checks: region, closure, perimeter};
-\node[col, text width=4.85cm] (ma) at (\xb,\yb) {\textbf{Water frequency and Method A}\\MNDWI per observation, annual frequency $F$\\MWb ($F\ge0.25$), YLWb, SWb, AAWb\\maximum observed extent (post-monsoon)};
+\node[col, text width=4.85cm] (ma) at (\xb,\yb) {\textbf{Water mapping and Method A}\\MNDWI, per-lake Otsu threshold\\yearly water polygon\\maximum observed extent + buffer};
 \node[col, text width=4.85cm] (mb) at (\xb,\yc) {\textbf{Method B: printed level}\\fill from the lake bed up to the\\printed FTL level; spill test at a\\1\,km window};
 \node[col, text width=3.65cm, fill=gray!12] (ref) at (\xc,\ya) {\textbf{HMDA's line}\\the reference: checked\\vertices, tabulated shore};
 \node[col, text width=3.65cm] (ev) at (\xc,\yb) {\textbf{Comparison}\\area as \% of printed area\\gap along shore, every 5\,m\\share within 30\,m; IoU};
@@ -74,325 +70,80 @@ Figure~\ref{fig:pipeline} shows the architecture as a methodology chart. HMDA's 
 \draw[arr, dashed] ([yshift=-5mm]dig.west) -- ++(-0.22,0) |- ([yshift=3mm]mb.west);
 \node[font=\scriptsize, rotate=90, fill=white, inner sep=1pt] at ($([yshift=-5mm]dig.west)!0.5!([yshift=3mm]mb.west) + (-0.22,0)$) {printed FTL level};
 \end{tikzpicture}}
-\caption[System architecture and methodology chart]{System architecture and methodology chart. HMDA's records are digitised and checked, then serve as the reference against which the water-frequency classes and the two reconstructions are measured. The lookup service answers from the reference line and withholds an answer when the GPS uncertainty spans the line.}
+\caption{High-level architecture and methodology}
 \label{fig:pipeline}
 \end{figure}
 
-The software is organised as a Python package with one command-line entry point (\texttt{python -m lakeaudit}) offering \texttt{run}, \texttt{run-all}, \texttt{gates}, \texttt{pdf}, \texttt{validate}, \texttt{validation-summary}, \texttt{serve}, \texttt{doctor} and \texttt{load-db}. Two configuration files drive everything: \texttt{configs/lakes.yaml} (the register) and \texttt{configs/thresholds.yaml} (every tunable value, hashed into each output).
-
 \section{Description of Proposed Modules}
+\subsection{Register and Sheet Digitisation Module}
+Loads the lake register and resolves each lake's outline from OpenStreetMap. Reads the vertex table of each HMDA sheet with text recognition, compares every computed side with the printed side length, and sends mismatches to be read by eye. A table becomes a polygon only if it passes three gates: inside Telangana, a simple closed polygon, and agreement with the printed perimeter. A failing sheet is referred to HMDA, never repaired.
 
-\subsection{Lake Register Module}
-Loads the register of lakes (identifier, name, seed latitude and longitude, area class, notification status) and resolves each lake's seed polygon from OpenStreetMap through the Overpass API, with fallback mirrors. Multipolygon outer rings split across several open ways are stitched before polygonising, and inner rings are subtracted. Resolved seeds are cached so that runs do not depend on Overpass. If no polygon is found, a circle is used and labelled as a fallback.
-
-\subsection{Sheet Digitisation and Validity Module}
-Renders each HMDA FTL sheet, crops and enlarges the vertex table, reads it with text recognition, and parses rows of latitude, longitude and printed side length. Every side computed from the transcribed coordinates is compared with the printed one; a mismatch sends the row back to be read by eye (Figure~\ref{fig:flow}). Accepted tables pass three gates before they may become a polygon: (1) all vertices lie inside Telangana, (2) they form a simple closed polygon, and (3) the summed sides agree with the printed perimeter. A sheet that fails is flagged and referred to HMDA, never repaired.
-
-\subsection{Imagery Module}
-Searches the Earth Search STAC catalogue for Sentinel-2 Level-2A scenes over each lake, filters to the post-monsoon window (15 October to 31 December) and to scenes with at most 20\,\% scene cloud, and reads only the lake window from cloud-optimised GeoTIFFs onto a 20\,m UTM grid. A scene is rejected if more than 15\,\% of the lake window is cloud, cloud shadow or cirrus in the scene-classification layer. Every rejected scene is recorded with its reason.
-
-\subsection{Water Mapping and Frequency Module}
-Computes MNDWI for each accepted scene, thresholds it with Otsu's method inside the lake window, keeps the water connected to the lake seed, and converts the mask to a polygon. For the base paper's frequency analysis, the same index is applied to every clear observation of a year to compute the annual water frequency of each pixel and its classes. This part is implemented, but its full run reads every clear observation of every year for every lake, which is slow on a laptop; it was stopped, and its results will be reported in Phase II.
+\subsection{Imagery and Water Mapping Module}
+Searches the public Sentinel-2 archive, keeps the clearest post-monsoon scene of each year (15 October to 31 December) with at most 15\,\% cloud over the lake, and reads only the lake window onto a 20\,m grid. Computes MNDWI, thresholds it with Otsu's method inside the lake window, and keeps the water connected to the lake. The base paper's water-frequency analysis uses the same index on every clear observation of a year; it is implemented, but its full run is pending.
 
 \subsection{Boundary Reconstruction Module}
-\emph{Method A} combines the yearly water polygons into the maximum observed extent and generates the buffer ring by area class. \emph{Method B} fills the height model from the lowest cell inside HMDA's line up to the sheet's printed FTL level, within a window 1\,km beyond the line.
+\emph{Method A} unites the yearly water polygons into the maximum observed extent and adds the buffer ring by area class. \emph{Method B} fills the height model from the lake bed up to the sheet's printed FTL level. Both are compared with HMDA's line by the validation tool.
 
-\subsection{Structures Module}
-Fetches building footprints near the lake and classifies each as \emph{inside the extent}, \emph{in the buffer} or \emph{outside}, with its distance to the line. OpenStreetMap is the placeholder source in Phase I.
+\subsection{Structures and Provenance Module}
+Classifies building footprints (OpenStreetMap in Phase I) as inside the extent, in the buffer or outside, with distance to the line. Writes GeoJSON and CSV outputs in which every row carries the run identifier, code commit, parameter hash and scene identifiers.
 
-\subsection{Validation Module}
-Compares a reconstruction with a reference polygon read only after the run: IoU, area as a share of the reference, and the gap in metres from points every 5\,m along the reference line to the nearest edge of the reconstruction. Only gated notified FTL tables on real (non-synthetic) runs may count towards the project's published error rate.
+\subsection{Lookup Service and Map Application Module}
+A FastAPI service lists lakes, returns a lake's geometry and answers \texttt{/lookup} queries, applying the abstention rule before any verdict is formed. A Leaflet map application has three screens: \emph{Home} (use my location, enter coordinates, list of lakes), \emph{Result} (one verdict or \emph{Cannot answer}) and \emph{Lake} (extent, buffer, years with water, buildings by zone).
 
-\subsection{Provenance and Storage Module}
-Assigns each run an identifier, records the Git commit and a hash of all parameters, and writes GeoJSON and CSV outputs in which every row carries these together with the scene identifiers. A PostGIS schema and loader are provided for a production store.
-
-\subsection{Lookup Service and Map Application}
-A FastAPI service exposes \texttt{/lakes}, \texttt{/lake/\{id\}}, \texttt{/nearby}, \texttt{/lookup} and \texttt{/report}. The lookup applies the abstention rule before forming any verdict. A single-page Leaflet application has three screens: \emph{Home} (use my location, enter coordinates, list of lakes), \emph{Result} (one verdict or \emph{Cannot answer}, with the two numbers behind it) and \emph{Lake} (observed extent, buffer width, years with water, buildings by zone). Each screen has a collapsed \emph{Data source} panel showing the run, commit and parameters.
-
-\section{Proposed Algorithms or Techniques}\label{sec:algos}
-
-\subsection{Water Index and Threshold}
-Each scene is classified using
+\section{Proposed Algorithms or Techniques}
+\textbf{Water index and threshold.} Each scene is classified using
 \begin{equation}
-\mathrm{MNDWI} = \frac{\rho_{\mathrm{G}} - \rho_{\mathrm{SWIR1}}}{\rho_{\mathrm{G}} + \rho_{\mathrm{SWIR1}}},
+\mathrm{MNDWI} = \frac{\rho_{\mathrm{G}} - \rho_{\mathrm{SWIR1}}}{\rho_{\mathrm{G}} + \rho_{\mathrm{SWIR1}}}
 \end{equation}
-with Sentinel-2 bands B03 (green) and B11 (SWIR1) on a 20\,m grid \cite{xu}. The threshold $t^*$ is chosen by Otsu's method \cite{otsu} inside a window extending 600\,m around the lake seed, maximising the between-class variance
-\begin{equation}
-t^* = \arg\max_t \; \omega_0(t)\,\omega_1(t)\,\bigl[\mu_0(t) - \mu_1(t)\bigr]^2,
-\end{equation}
-where $\omega_0, \omega_1$ are the shares of pixels below and above $t$ and $\mu_0, \mu_1$ their mean index values. The threshold is clamped to a floor of zero, because in mostly-land windows around small lakes Otsu otherwise splits land from land and floods the result. If the histogram is degenerate, a threshold of zero is used and recorded. Only water connected to the lake seed is kept; if none touches the seed, the year is recorded as \emph{no open water detected}, never the largest blob elsewhere.
+with Sentinel-2 bands B03 and B11 \cite{xu}. The threshold is chosen by Otsu's method \cite{otsu} inside a window 600\,m around the lake, with a floor of zero so that land is never split from land around small lakes.
 
-\subsection{Annual Water Frequency}
-Following the base paper \cite{shukla} and Zou et al.\ \cite{zou}, for each pixel and calendar year
-\begin{equation}
-F = \frac{\text{clear observations classified as water}}{\text{clear observations}}.
-\end{equation}
-Pixels with $F \ge 0.25$ form the maximum water body (MWb), $F \ge 0.75$ the year-long water body (YLWb), and $0.25 \le F < 0.75$ the seasonal water body (SWb). The annual average water area is
-\begin{equation}
-\mathrm{AAWb} = \sum_{i:\,F_i \ge 0.25} F_i \, A,
-\end{equation}
-with $A$ the pixel area. A lake-year with fewer than 12 clear observations is marked low-confidence. Unlike the base paper, each class is reported as a share of the area HMDA notified.
+\textbf{Water frequency.} Following the base paper \cite{shukla,zou}, $F$ is the share of a year's clear observations in which a pixel is water; $F \ge 0.25$ is the maximum water body, $F \ge 0.75$ the year-long water body, and $0.25 \le F < 0.75$ the seasonal water body.
 
-\subsection{Maximum Observed Extent and Buffer (Method A)}
-For each year $y$ from 2019 to 2025, let $W_y$ be the water polygon from the clearest accepted post-monsoon scene. The maximum observed extent is the union $E = \bigcup_y W_y$. Its buffer ring is $B = (E \oplus b) \setminus E$, where $\oplus$ is a buffer of width $b = 30$\,m if the area of $E$ is at least 10\,ha and $b = 9$\,m otherwise.
+\textbf{Maximum observed extent and buffer.} With $W_y$ the water polygon of year $y$, the extent is $E = \bigcup_y W_y$ and the buffer ring is $B = (E \oplus b) \setminus E$, with $b = 30$\,m if $E$ is at least 10\,ha and $b = 9$\,m otherwise.
 
-\subsection{Printed Level on the Height Model (Method B)}
-For each sheet that prints its FTL level $h_{\mathrm{FTL}}$ as a height above sea level, the region is grown from the lowest height-model cell inside HMDA's line through every 8-connected cell with height $\le h_{\mathrm{FTL}}$, inside a window 1\,km beyond the line. A region that reaches the window edge is counted as \emph{spilled}. A variant shifts each level by the median height difference measured on the other lakes. These rules were fixed before any result was seen.
+\textbf{Agreement.} Points every 5\,m along HMDA's tabulated shore are given their distance to the reconstruction $R$; we report the median gap, the share within 30\,m, the area share and $\mathrm{IoU} = |R \cap H| / |R \cup H|$, with $H$ HMDA's polygon.
 
-\subsection{Agreement Measures}
-Because the dam side of most sheets has no coordinates, distances are measured only along the tabulated shore: points are placed every 5\,m along HMDA's line and each is given its distance to the nearest edge of the reconstruction $R$. We report the median and 95th percentile of this gap, the share of shore within 30\,m, the area of $R$ as a share of the printed area, and
-\begin{equation}
-\mathrm{IoU} = \frac{|R \cap H|}{|R \cup H|},
-\end{equation}
-with $H$ HMDA's polygon.
-
-\subsection{Cadastral Georeferencing}
-The blue FTL line on a cadastral scan is extracted by colour and matched to the line through the same lake's tabulated vertices with a four-parameter similarity transform
-\begin{equation}
-\begin{bmatrix}E\\N\end{bmatrix} = s\begin{bmatrix}\cos\theta & -\sin\theta\\ \sin\theta & \cos\theta\end{bmatrix}\begin{bmatrix}x\\-y\end{bmatrix} + \begin{bmatrix}t_x\\t_y\end{bmatrix},
-\end{equation}
-where $(x, y)$ are pixel and $(E, N)$ UTM coordinates, refined by iterative closest point with a robust loss.
-
-\subsection{Abstention Rule}
-For a query point $p$ with reported 95\,\% accuracy radius $r$, the service finds the nearest lake line and its distance $d(p)$, and returns \emph{inside}, \emph{in the buffer} or \emph{outside} only if
+\textbf{Abstention rule.} For a point $p$ with reported 95\,\% accuracy radius $r$ and distance $d(p)$ to the nearest lake line, the service answers \emph{inside}, \emph{in the buffer} or \emph{outside} only if
 \begin{equation}
 r \le d(p) \quad \text{and} \quad r \le 100\,\text{m};
 \end{equation}
-otherwise it returns \emph{Cannot answer} with the reason. A smartphone's reported accuracy in a city is often several metres or more \cite{merry}, comparable to the 9\,m buffer, so this rule matters in practice.
+otherwise it returns \emph{Cannot answer} with the reason. Smartphone accuracy in a city is often comparable to the 9\,m buffer \cite{merry}.
 
 \section{Workflow and System Design}
-\textbf{Digitisation workflow.} Figure~\ref{fig:flow} shows how one sheet is digitised and checked. Values are stored exactly as printed, together with how each was read (text recognition, by eye, or a look-alike digit settled by the printed side).
+The workflow is: (1) a sheet is digitised, checked against its printed sides and gated; (2) for each lake and year, a post-monsoon scene is selected and its water polygon extracted; (3) the yearly polygons form the maximum observed extent and its buffer ring; (4) the printed level is traced on the height model; (5) both reconstructions are measured against HMDA's line; (6) buildings are classified by zone; (7) a citizen's query is answered or refused by the abstention rule. Figure~\ref{fig:app} shows the abstention in the application at a point 20\,m outside a lake line.
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[node distance=3.4mm]
-\node[stp] (a) {Scanned FTL sheet (PDF)};
-\node[stp, below=of a] (b) {Render, crop and enlarge the vertex table};
-\node[stp, below=of b] (c) {Text recognition;\\parse rows: lat, lon, side};
-\node[dec, below=of c] (d) {$|d_{\mathrm{geo}}-d_{\mathrm{printed}}|$\\$\le 0.35$\,m?};
-\node[stp, right=6mm of d, text width=3.0cm] (e) {Read row by eye; settle look-alike digit by side length; log it};
-\node[stp, below=4mm of d] (f) {Store as printed, with how it was read};
-\node[dec, below=of f] (g) {Region, closure,\\perimeter $\le$\,2\,\%?};
-\node[stp, below=5mm of g, text width=2.8cm] (h) {Self-consistent sheet};
-\node[stp, right=6mm of g, text width=3.0cm] (i) {Flagged: refer to HMDA};
-\draw[arr] (a) -- (b); \draw[arr] (b) -- (c); \draw[arr] (c) -- (d);
-\draw[arr] (d) -- node[right, font=\scriptsize] {yes} (f);
-\draw[arr] (d) -- node[above, font=\scriptsize] {no} (e);
-\draw[arr] (e.north) |- (c.east);
-\draw[arr] (f) -- (g);
-\draw[arr] (g) -- node[right, font=\scriptsize] {yes} (h);
-\draw[arr] (g) -- node[above, font=\scriptsize] {no} (i);
-\end{tikzpicture}
-\caption[Digitisation and checking of one HMDA FTL sheet]{Digitisation and checking of one HMDA FTL sheet. The sheet's own printed side lengths act as a checksum on every transcribed vertex.}
-\label{fig:flow}
-\end{figure}
-
-\textbf{Lake run workflow.} For one lake, \texttt{python -m lakeaudit run --lake <id>}: (1) loads the register row and thresholds and computes the parameter hash; (2) resolves the seed polygon; (3) for each year, searches and filters scenes, reads the lake window, computes MNDWI and the Otsu threshold, and extracts the water polygon connected to the seed; (4) forms the maximum observed extent and the buffer ring; (5) classifies building footprints; (6) writes \texttt{run.json}, water by year (CSV and GeoJSON), boundary, structures, a preview image, an area-by-year chart and an offline Leaflet map, every row stamped with its provenance.
-
-\textbf{Query workflow.} The application sends the point and accuracy to \texttt{/lookup}; the service finds the nearest lake line, applies the abstention rule, and returns either a verdict with its two numbers ($d$ and $r$) or a refusal with its reason. The \texttt{/report} endpoint returns the same answer as a printable page listing the scenes behind the line and the run, commit and parameters.
-
-\textbf{Interface design.} Figure~\ref{fig:app} shows the abstention behaviour in the application at a point 20\,m outside a lake line.
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.85\textwidth]{fig_app.png}
-\caption[Abstention in the map application]{The map application at a point 20\,m from a lake line: (a) with a GPS accuracy of $\pm$40\,m the service withholds the answer; (b) with $\pm$5\,m it answers \emph{in the buffer}. In this prototype the line shown is the maximum observed extent, one witness to the FTL.}
+\includegraphics[width=0.8\textwidth]{fig_app.png}
+\caption{Abstention in the map application: (a) $\pm$40\,m GPS accuracy, answer withheld; (b) $\pm$5\,m, answered}
 \label{fig:app}
 \end{figure}
 
-\section{Results Obtained in Phase I}\label{sec:results}
-This section reports results already obtained. No water-frequency results are reported yet: that run is pending (Section~\ref{sec:algos}). The study sample is 30 FTL sheets fetched from HMDA's portal on 3 December 2026: nine lakes from the project's lake list (the \emph{named} group) and 21 drawn at random with a fixed seed from the register (14 finally notified and 7 preliminary only). Rates are reported for the random group only; the named lakes illustrate patterns. Figure~\ref{fig:loc} shows their locations and Figure~\ref{fig:sheet} an example sheet.
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.72\textwidth]{fig1_locations.png}
-\caption[Study area: the 30 sampled HMDA lakes]{Study area: locations of the 30 transcribed HMDA FTL sheets (centroid of each vertex table), by sample group and register status. One sheet prints its longitude as 72\textdegree\,E and is drawn at 78\textdegree\,E.}
-\label{fig:loc}
-\end{figure}
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=\textwidth]{fig2_sheet_example.png}
-\caption[Example of a published HMDA FTL sheet]{Part of a published HMDA FTL sheet (Pethala Kunta, ID 1306): (a) the drawn FTL line with its hatched 9\,m buffer and the dam along the bottom, (b) the printed vertex table (latitude, longitude, side length), (c) the lake-details box with printed area, level, perimeter and dam length.}
-\label{fig:sheet}
-\end{figure}
-
-\subsection{Lake Runs on Sentinel-2}
-The pipeline was run on real Sentinel-2 data for eight lakes (a ninth, used only as the offline demonstration, is synthetic and stamped as such). For Hussain Sagar (Figure~\ref{fig:hussain}), a clear post-monsoon scene was found in every year from 2019 to 2025; the yearly water area ranged from 1,011 to 1,065 acres, and the maximum observed extent is 1,081 acres (437\,ha), which agrees with OpenStreetMap's mapped shoreline (454\,ha) with an IoU of 0.96 and a median gap of 7\,m. For Durgam Cheruvu the maximum observed extent is 81 acres, covering both basins. For Nalla Cheruvu, Kukatpally, open water was detected only in 2022, 2024 and 2025, with a maximum observed extent of 13.3 acres; a water witness does not see lake land that is not under water. These comparisons with OpenStreetMap check the method only: OpenStreetMap is not the FTL, and it is also the pipeline's seed.
-
-\begin{figure}[H]
-\centering
-\begin{subfigure}{0.58\textwidth}\centering\includegraphics[width=\textwidth]{hussain_preview.png}\caption{Extent, buffer and buildings}\end{subfigure}\hfill
-\begin{subfigure}{0.41\textwidth}\centering\includegraphics[width=\textwidth]{hussain_area_by_year.png}\caption{Post-monsoon water area by year}\end{subfigure}
-\caption[Pipeline output for Hussain Sagar]{Pipeline output for Hussain Sagar: the red line is the maximum post-monsoon water extent observed by Sentinel-2 since 2019, one witness to the FTL, not the FTL.}
-\label{fig:hussain}
-\end{figure}
-
-\subsection{Transcription}
-Table~\ref{tab:transcription} summarises the transcription of the 30 sheets. Of 1,082 printed sides on 28 sheets, 1,058 (97.8\,\%) match the transcribed coordinates within 0.35\,m, with a median difference of 0.03\,m. Leaving out the sides whose digits were settled using the printed length, 1,015 of 1,039 match within 0.35\,m and 1,027 within 5\,m. All 12 sides that differ by more than 5\,m lie on a single sheet.
-
-\begin{table}[H]
-\caption{Transcription of 30 HMDA FTL sheets}
-\label{tab:transcription}
-\centering
-\small
-\begin{tabular}{>{\raggedright\arraybackslash}p{7.5cm}r}
-\toprule
-Item & Value\\
-\midrule
-Vertices transcribed & 1,153\\
-\quad read by text recognition & 796\\
-\quad read by eye & 332\\
-\quad look-alike digit settled by printed side & 25\\
-Sheets printing side lengths & 28 of 30\\
-Printed sides checked & 1,082\\
-\quad within 0.35\,m & 1,058 (97.8\,\%)\\
-\quad within 5\,m & 1,070 (98.9\,\%)\\
-Median $|d_{\mathrm{geo}}-d_{\mathrm{printed}}|$ & 0.03\,m\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\subsection{Sheet Consistency}
-Table~\ref{tab:flags} gives the consistency checks. In the random group, none of the 14 finally notified sheets and 3 of the 7 preliminary sheets were flagged. Before the dam side was allowed for, 8 of the 21 random sheets failed the perimeter check, which shows how much a straight closing line can mislead. Flagged sheets are referred to HMDA.
-
-\begin{table}[H]
-\caption{Sheets flagged by the consistency checks}
-\label{tab:flags}
-\centering
-\small
-\begin{tabular}{llrr}
-\toprule
-Group & Register status & Sheets & Flagged\\
-\midrule
-Random & Final & 14 & 0\\
-Random & Preliminary & 7 & 3\\
-Named & Final & 1 & 1\\
-Named & Preliminary & 8 & 3\\
-\midrule
-All & & 30 & 7\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\subsection{Method A Against HMDA's Line}
-Table~\ref{tab:methodA} and Figure~\ref{fig:methodA} compare the maximum observed extent with HMDA's line on the seven named lakes that have a Sentinel-2 run. The observed water covered a median of 50\,\% of the printed area (range 32--69\,\%). Along the tabulated shore the median gap was 40--145\,m, and only 0--40\,\% of the shore lay within 30\,m of the water; the water sits inside the notified line. These lakes were chosen by the team, so they illustrate the pattern but do not give a rate.
-
-\begin{table}[H]
-\caption{Method A against HMDA's line (seven named lakes)}
-\label{tab:methodA}
-\centering
-\small
-\begin{tabular}{>{\raggedright\arraybackslash}p{4.5cm}rrr}
-\toprule
-Lake & Area seen & Median & Shore\\
- & (\% printed) & gap (m) & $\le$30\,m (\%)\\
-\midrule
-Pedda Cheruvu, Ramanthapur & 37 & 119 & 18\\
-Mir Alam Tank & 69 & 56 & 21\\
-Gurram Cheruvu & 32 & 145 & 0\\
-Nalla Cheruvu, Kukatpally & 49 & 65 & 0\\
-Durgam Cheruvu & 50 & 40 & 40\\
-Nalla Cheruvu, Uppal & 58 & 58 & 17\\
-Pedda Cheruvu, Ameenpur & 63 & 82 & 6\\
-\midrule
-Median & 50 & 65 & 17\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=\textwidth]{fig3_methodA.png}
-\caption[Method A against HMDA's line on seven lakes]{Method A on the seven named lakes: HMDA's tabulated shore (black; dotted: dam side, drawn but not tabulated) and the maximum post-monsoon water extent observed by Sentinel-2 in 2019--2025 (blue), with the observed area as a share of the printed area and the median gap along the tabulated shore.}
-\label{fig:methodA}
-\end{figure}
-
-\subsection{Method B Against HMDA's Line}
-Twenty-six sheets print their FTL level as a height above sea level. Along HMDA's tabulated shore the height model read a median of $+0.95$\,m above the printed level (middle half $+0.35$ to $+1.38$\,m; Figure~\ref{fig:heights}), so the sheets and the model broadly share a datum. Tracing the level, however, did not reproduce the line (Table~\ref{tab:methodB}, Figure~\ref{fig:methodB}): in 20 of the 26 lakes the fill spilled out of the window, one produced no region, and the remaining five reached an IoU of only 0.00--0.33. Shifting each level by the other lakes' median made it worse: 24 of 26 spilled.
-
-\begin{table}[H]
-\caption{Method B on 26 sheets with a level above sea level}
-\label{tab:methodB}
-\centering
-\small
-\begin{tabular}{>{\raggedright\arraybackslash}p{6cm}rr}
-\toprule
-Outcome & Raw & Shifted\\
-\midrule
-Spilled beyond 1\,km window & 20 & 24\\
-No region (bed above level) & 1 & 0\\
-Closed region & 5 & 2\\
-\quad IoU with HMDA's polygon & 0.00--0.33 & 0.00--0.40\\
-\midrule
-\multicolumn{3}{l}{Height on HMDA's line minus printed level: median $+0.95$\,m}\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.9\textwidth]{fig4_methodB.png}
-\caption[Method B on the height model]{Method B on the Copernicus GLO-30 height model (colour: height minus printed FTL level) within about 1\,km of the lake: (a) Pedda Cheruvu, Ramanthapur, where the fill stays in the window but covers 0.35 times the printed area (IoU 0.33); (b) Gudem Cheruvu, where the fill spills out of the window, as it did for 20 of the 26 lakes.}
-\label{fig:methodB}
-\end{figure}
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.7\textwidth]{fig5_heights.png}
-\caption[Height model minus printed FTL level, 26 sheets]{Height-model height along HMDA's tabulated shore minus the printed FTL level for 26 sheets: median $+0.95$\,m, middle half $+0.35$ to $+1.38$\,m (shaded). One sheet ($-19.9$\,m) is off scale.}
-\label{fig:heights}
-\end{figure}
-
-\subsection{Cadastral Georeferencing}
-For Gudem Cheruvu (HMDA ID 1928) the fitted transform has a scale of 0.343\,m per pixel and a rotation of 4.8\textdegree. The drawn line then lies within a median of 3.8\,m of HMDA's vertices (90\,\% within 14\,m; Figure~\ref{fig:cadastral}), so survey parcels drawn on the map can be related to ground positions. Automatic cutting of individual parcels was only partly successful, so parcels will need to be traced by hand.
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.6\textwidth]{fig6_cadastral.png}
-\caption[Cadastral map of Gudem Cheruvu placed on the ground]{HMDA's cadastral map of Gudem Cheruvu (ID 1928) placed on the ground by fitting its drawn FTL line (blue) to the sheet's tabulated vertices (yellow): 0.343\,m per pixel, 4.8\textdegree{} rotation; drawn line within a median 3.8\,m of the vertices (90\,\% within 14\,m). Single lake.}
-\label{fig:cadastral}
-\end{figure}
-
-\subsection{Abstention and Testing}
-At a point 20\,m outside a lake line, the service withheld its answer for a reported accuracy of $\pm$40\,m and answered \emph{in the buffer} for $\pm$5\,m (Figure~\ref{fig:app}). The repository has 87 automated tests, all passing: the validity gates catch OCR damage in sample tables, water extraction recovers a synthetic lake's area within 3\,\%, a cloudy year is rejected, the API lists only lakes a run produced and applies the abstention rule before any verdict, transcribed decimal degrees equal the printed degree--minute--second values, no pilot result is counted as a published error rate, and browser tests press every control of the application at desktop and phone sizes.
-
-\subsection{What the Results Mean}
-Free satellite data, used either as observed water or as a traced level, did not reproduce HMDA's notified lines. The 9\,m and 30\,m buffers are smaller than every median gap measured for Method A, so a tool that treated observed water as the lake would misjudge land within the buffer and well beyond it. The height model agrees with the printed level, but at 30\,m it does not resolve the dams that hold the water in. The system therefore uses HMDA's line where it exists and withholds an answer where it does not; the satellite line remains one witness to the FTL.
-
 \section{Expected Outcomes}
-The outcomes expected by the end of Phase II, and how each will be judged, are:
-\begin{enumerate}
-\item \textbf{A checked FTL dataset}: HMDA's sheets digitised with a checksum and read twice, judged by agreement between two independent readings and with printed side lengths.
-\item \textbf{A measured error rate}: the agreement of satellite reconstructions with notified lines on a random, size-stratified sample, reported in metres and area with its sample size.
-\item \textbf{Water-frequency maps} for the sampled lakes in the manner of the base paper, reported as shares of the notified area, extended back in time with Landsat.
-\item \textbf{Building classification and dating} near each line, with the dating uncertainty stated.
-\item \textbf{A failure-model evaluation} with tabulated results and a derived abstention threshold.
-\item \textbf{A public map application} that answers from HMDA's digitised line, abstains when it should, and shows provenance on every answer.
-\end{enumerate}
+Expected deliverables are a checked FTL dataset digitised from HMDA's sheets; the measured agreement of satellite reconstructions with notified lines on a random, size-stratified sample; water-frequency maps reported as shares of the notified area; buildings classified and dated with stated uncertainty; a failure-model evaluation with a derived abstention threshold; and a public map application that answers from HMDA's line. The results already obtained in Phase I are summarised in Section~\ref{sec:done}.
 
 \section{Project Work Plan and Timeline}
-Phase I followed an incremental plan: register and Sentinel-2 water pipeline with provenance (September 2026, demonstrated at the second review); validation tooling and the map application; download and transcription of 30 HMDA sheets with the side-length checksum; Method B on the height model; cadastral georeferencing; and the research paper (December 2026). Table~\ref{tab:plan} lists the stages planned for Phase II.
+Phase I followed an incremental plan: (I-1) register and Sentinel-2 water pipeline with provenance; (I-2) validation tooling and the map application; (I-3) download and transcription of 30 HMDA sheets; (I-4) Method B on the height model and cadastral georeferencing; (I-5) the research paper. Table~\ref{tab:plan} lists the stages planned for Phase II.
 
 \begin{table}[H]
 \caption{Phase-II work plan}
 \label{tab:plan}
 \centering
 \small
-\begin{tabular}{>{\centering\arraybackslash}p{0.8cm}>{\raggedright\arraybackslash}p{6.4cm}>{\raggedright\arraybackslash}p{4.6cm}}
+\begin{tabular}{>{\centering\arraybackslash}p{0.8cm}>{\raggedright\arraybackslash}p{6.6cm}>{\raggedright\arraybackslash}p{4.4cm}}
 \toprule
 Stage & Activity & Deliverable\\
 \midrule
-1 & Second independent reading of all 30 sheets; freeze the dam-side rule; enlarge to a size-stratified random sample & Checked FTL dataset\\
-2 & Complete the water-frequency run for the sampled lakes; extend to Landsat (2004 onward) from a public archive & Frequency classes and long-term lake histories\\
-3 & Replace the observed extent with HMDA's digitised line in the application; measure distance to the outer buffer edge as well & Lookup answering from the notified line\\
-4 & Building footprints from an open building dataset; a segmentation model for recent structures & Structures classified by zone\\
-5 & First-appearance year for structures inside the line or buffer, with cloud-gap bounds & Dated, bounded evidence\\
-6 & Evaluation against failure modes F1--F8; derive the abstention threshold; manual check of a stratified sample & Reliability table and threshold\\
-7 & Integration, testing, documentation and final report & Final system and report\\
+1 & Second reading of all sheets; larger size-stratified random sample & Checked FTL dataset\\
+2 & Complete the water-frequency run; extend to Landsat & Frequency classes, lake histories\\
+3 & Answer from HMDA's digitised line; add distance to the outer buffer edge & Lookup on the notified line\\
+4 & Open building dataset and a segmentation model & Structures by zone\\
+5 & First-appearance year with cloud-gap bounds & Dated evidence\\
+6 & Evaluation against F1--F8; derive the abstention threshold & Reliability table\\
+7 & Integration, testing and final report & Final system and report\\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \section{Summary}
-The proposed system digitises HMDA's FTL sheets with a built-in checksum, maps lake water from Sentinel-2 using MNDWI and a per-lake Otsu threshold, reconstructs the FTL by two independent methods, measures both against HMDA's line in metres, and answers citizens only when the evidence allows. Phase I has implemented and tested the pipeline end to end and has shown that free satellite data cannot stand in for the notified line. Phase II will extend the record in time, add building detection and dating, and complete the evaluation against the failure model.
+The methodology digitises HMDA's sheets with a built-in checksum, maps lake water from Sentinel-2, reconstructs the FTL by two independent methods, measures both against HMDA's line in metres, and answers citizens only when the evidence allows. Phase II will extend the record in time, add building detection and dating, and complete the evaluation.
