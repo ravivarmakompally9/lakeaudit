@@ -187,6 +187,14 @@ def _startup():
     _load()
 
 
+@app.middleware("http")
+async def _ensure_loaded(request: Request, call_next):
+    """Serverless hosts may skip the startup event: load the outputs on the first request instead."""
+    if _STATE["cfg"] is None:
+        _load()
+    return await call_next(request)
+
+
 @app.get("/lakes", tags=["lakes"], summary="List processed lakes")
 def lakes():
     """One card per processed lake. Lakes in the register with no run do not appear."""
